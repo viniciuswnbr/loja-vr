@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loja VR Control4 — Lab Teste (Vitrine + Ficha 3D)</title>
+  <title>Estamparia Faro — Vitrine 3D</title>
   <style>
     :root {
       --bg: #f4f5f7;
       --surface: #ffffff;
-      --surface-2: #e5e7eb;
+      --surface-2: #f3f4f6;
       --border: rgba(15, 23, 42, 0.1);
       --text: #0f172a;
       --muted: #475569;
@@ -34,7 +34,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -61,6 +61,7 @@
       font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: var(--accent);
     }
 
     .lab-pill {
@@ -70,9 +71,9 @@
       letter-spacing: 0.05em;
       padding: 4px 9px;
       border-radius: 999px;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid rgba(37, 99, 235, 0.2);
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--badge-3d);
+      border: 1px solid rgba(37, 99, 235, 0.22);
     }
 
     .meta-note {
@@ -111,7 +112,7 @@
       border-color: var(--accent);
     }
 
-    /* Vitrine */
+    /* Vitrine homogênea 3:4 */
     .vitrine {
       max-width: 1200px;
       margin: 16px auto 48px;
@@ -143,17 +144,18 @@
       display: flex;
       flex-direction: column;
       cursor: pointer;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
     }
 
     .card-media {
       position: relative;
-      aspect-ratio: 4 / 5;
-      background: var(--surface-2);
+      aspect-ratio: 3 / 4;
+      background: #f3f4f6;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -165,35 +167,6 @@
       height: 100%;
       object-fit: cover;
       display: block;
-    }
-
-    .card-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: linear-gradient(145deg, #f8fafc, #e2e8f0);
-      padding: 16px;
-      text-align: center;
-    }
-
-    .color-orb {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: 3px solid #ffffff;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
-    }
-
-    .placeholder-cat {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
     }
 
     .badge-mode {
@@ -208,12 +181,12 @@
       -webkit-backdrop-filter: blur(8px);
     }
     .badge-3d {
-      background: rgba(37, 99, 235, 0.92);
+      background: var(--badge-3d);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
     }
     .badge-foto {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--text);
       border: 1px solid var(--border);
     }
@@ -261,7 +234,7 @@
       color: var(--badge-3d);
     }
 
-    /* Ficha do Produto (Modal Fullscreen Mobile-First) */
+    /* Ficha do Produto */
     #product-sheet {
       position: fixed;
       inset: 0;
@@ -326,7 +299,7 @@
       width: 100%;
       height: 52vh;
       min-height: 340px;
-      background: var(--surface-2);
+      background: #f3f4f6;
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -359,7 +332,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+      background: #f3f4f6;
     }
     #stage-photo.active {
       display: flex;
@@ -370,32 +343,17 @@
       max-height: 100%;
       border-radius: 16px;
       object-fit: contain;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
     }
 
-    .photo-empty-box {
-      width: 260px;
-      height: 300px;
-      border-radius: 20px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
-      padding: 20px;
-      text-align: center;
-    }
-
-    /* Telemetria discreta */
+    /* Telemetria oculta por padrão; só ?debug=1 */
     #telemetry {
+      display: none;
       position: absolute;
       top: 12px;
       left: 12px;
       z-index: 15;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       color: #f8fafc;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -405,7 +363,6 @@
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       pointer-events: none;
-      display: flex;
       gap: 10px;
       align-items: center;
     }
@@ -433,7 +390,7 @@
     }
     .cam-btn {
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--text);
       padding: 6px 11px;
       border-radius: 999px;
@@ -466,7 +423,7 @@
       position: absolute;
       inset: 0;
       z-index: 20;
-      background: rgba(229, 231, 235, 0.92);
+      background: rgba(243, 244, 246, 0.92);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -499,7 +456,7 @@
 
     @media (min-width: 900px) {
       .sheet-panel {
-        width: 390px;
+        width: 400px;
         flex-shrink: 0;
         border-top: none;
         border-left: 1px solid var(--border);
@@ -543,11 +500,14 @@
       letter-spacing: 0.05em;
       color: var(--muted);
       margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .sizes {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -555,10 +515,10 @@
       border: 1px solid var(--border);
       background: #ffffff;
       color: var(--text);
-      min-width: 44px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 13px;
+      min-width: 40px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -591,7 +551,7 @@
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      border: 2px solid rgba(15, 23, 42, 0.15);
+      border: 2px solid rgba(15, 23, 42, 0.16);
       cursor: pointer;
     }
     .swatch.active {
@@ -607,6 +567,32 @@
       padding: 0;
       background: transparent;
       cursor: pointer;
+    }
+
+    /* Abas Estampa Frente / Costas */
+    .zone-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .zone-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .zone-tab.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
     .upload-row {
@@ -627,6 +613,7 @@
       cursor: pointer;
       text-align: center;
       white-space: nowrap;
+      text-decoration: none;
     }
     .btn-primary {
       background: var(--accent);
@@ -686,6 +673,104 @@
     .btn-whatsapp:hover {
       background: var(--whatsapp-hover);
     }
+
+    /* Modal de Orçamento com Mockup */
+    #quote-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #quote-modal.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-head h2 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .modal-close {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .mockup-preview {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #f3f4f6;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mockup-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .quote-summary {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-row label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .field-row input, .field-row textarea {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
   </style>
 
   <script type="importmap">
@@ -702,10 +787,10 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-title" id="store-name">Loja VR Control4</span>
-        <span class="lab-pill">Lab Teste • 3D + Foto</span>
+        <span class="brand-title" id="store-name">Estamparia Faro</span>
+        <span class="lab-pill">Vitrine 3D</span>
       </div>
-      <div class="meta-note">Carga 3D sob demanda (&lt; 8 MB)</div>
+      <div class="meta-note">Personalização interativa &bull; Sob demanda</div>
     </div>
   </header>
 
@@ -722,13 +807,13 @@
 
     <div class="sheet-layout">
       <div class="stage-wrap">
-        <!-- Stage 3D -->
         <div id="stage-3d">
           <div id="canvas-3d"></div>
           <div id="telemetry" aria-label="Telemetria 3D">
             <span>FPS <span class="val" id="tel-fps">--</span></span>
             <span>GLB <span class="val" id="tel-glb">-- ms</span></span>
             <span>Cena <span class="val" id="tel-mem">-- MB</span></span>
+            <span id="tel-uv-wrap" style="display:none">UV <span class="val" id="tel-uv">--</span></span>
           </div>
           <div id="cam-bar">
             <button class="cam-btn active" data-view="front" type="button">Frente</button>
@@ -742,7 +827,6 @@
           </div>
         </div>
 
-        <!-- Stage Foto / Catálogo -->
         <div id="stage-photo"></div>
       </div>
 
@@ -756,76 +840,125 @@
         <p class="product-desc" id="sheet-desc"></p>
 
         <div>
-          <div class="section-label">Tamanho</div>
+          <div class="section-label">
+            <span>Tamanho</span>
+            <span id="grade-label" style="font-weight:500;text-transform:none"></span>
+          </div>
           <div class="sizes" id="sheet-sizes"></div>
         </div>
 
-        <!-- Controles 3D (somente quando produto tem modelo3d) -->
+        <!-- Controles 3D -->
         <div id="custom-3d-box">
           <div>
-            <div class="section-label">Cor da Malha</div>
-            <div class="swatches" id="swatches">
-              <button class="swatch" data-color="#3d7be0" style="background:#3d7be0" title="Azul Padrão" type="button"></button>
-              <button class="swatch" data-color="#f8fafc" style="background:#f8fafc" title="Branco Off-White" type="button"></button>
-              <button class="swatch" data-color="#18181b" style="background:#18181b" title="Preto" type="button"></button>
-              <button class="swatch" data-color="#1e3a8a" style="background:#1e3a8a" title="Azul Marinho" type="button"></button>
-              <button class="swatch" data-color="#991b1b" style="background:#991b1b" title="Bordô" type="button"></button>
-              <button class="swatch" data-color="#166534" style="background:#166534" title="Verde Musgo" type="button"></button>
-              <input type="color" id="color-picker" value="#3d7be0" title="Cor personalizada" />
+            <div class="section-label">
+              <span>Cor da Malha</span>
+              <span id="color-name-label" style="font-weight:600;text-transform:none;color:var(--text)"></span>
             </div>
+            <div class="swatches" id="swatches"></div>
+          </div>
+
+          <!-- Abas Frente / Costas -->
+          <div class="zone-tabs" role="tablist" aria-label="Zona da Estampa">
+            <button class="zone-tab active" data-zone="frente" role="tab" aria-selected="true" type="button">Estampa Frente</button>
+            <button class="zone-tab" data-zone="costas" role="tab" aria-selected="false" type="button">Estampa Costas</button>
           </div>
 
           <div>
-            <div class="section-label">Estampa Frontal (PNG / SVG)</div>
+            <div class="section-label">
+              <span id="zone-upload-title">Arte Frontal (PNG / SVG)</span>
+              <span id="zone-art-name" style="font-weight:500;text-transform:none">Arte Padrão</span>
+            </div>
             <div class="upload-row">
               <label class="btn btn-primary" for="logo-upload">Enviar Estampa</label>
               <input type="file" id="logo-upload" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
               <button class="btn" id="btn-default-logo" type="button">Arte Padrão</button>
-              <button class="btn" id="btn-clear-logo" type="button">Sem Estampa</button>
+              <button class="btn" id="btn-clear-logo" type="button">Remover</button>
             </div>
           </div>
 
           <div class="slider-group">
             <div class="slider-item">
-              <label for="slider-scale">Tamanho <span id="val-scale">1.00×</span></label>
-              <input type="range" id="slider-scale" min="0.35" max="1.65" step="0.01" value="1.00" />
+              <label for="slider-scale">Tamanho <span id="val-scale">0.22</span></label>
+              <input type="range" id="slider-scale" min="0.08" max="0.42" step="0.01" value="0.22" />
             </div>
             <div class="slider-item">
-              <label for="slider-x">Posição X <span id="val-x">0.00</span></label>
-              <input type="range" id="slider-x" min="-0.65" max="0.65" step="0.01" value="0.00" />
+              <label for="slider-x">Posição X <span id="val-x">0.50</span></label>
+              <input type="range" id="slider-x" min="0.15" max="0.85" step="0.01" value="0.50" />
             </div>
             <div class="slider-item">
-              <label for="slider-y">Posição Y <span id="val-y">0.00</span></label>
-              <input type="range" id="slider-y" min="-0.55" max="0.65" step="0.01" value="0.00" />
+              <label for="slider-y">Posição Y <span id="val-y">0.34</span></label>
+              <input type="range" id="slider-y" min="0.15" max="0.85" step="0.01" value="0.34" />
             </div>
           </div>
         </div>
 
-        <a class="btn-whatsapp" id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+        <button class="btn-whatsapp" id="btn-open-quote" type="button">
           Pedir orçamento no WhatsApp
-        </a>
+        </button>
       </aside>
     </div>
   </section>
 
+  <!-- Modal de Orçamento com Mockup -->
+  <div id="quote-modal" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="quote-modal-title">Resumo do Orçamento</h2>
+        <button class="modal-close" id="btn-close-quote" type="button" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="mockup-preview">
+        <img id="quote-mockup-img" alt="Mockup do produto" />
+      </div>
+
+      <div class="quote-summary" id="quote-summary"></div>
+
+      <div class="field-row">
+        <label for="quote-qty">Quantidade</label>
+        <input type="number" id="quote-qty" min="1" value="1" />
+      </div>
+
+      <div class="field-row">
+        <label for="quote-notes">Observações</label>
+        <textarea id="quote-notes" rows="2" placeholder="Ex.: arte vetorizada, prazo para evento, tamanhos mistos…"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <a class="btn" id="btn-download-mockup" href="#" download="mockup.png">Baixar Mockup PNG</a>
+        <a class="btn-whatsapp" id="btn-confirm-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+          Confirmar e enviar no WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
-    import { createViewer3D, DEFAULT_LOGO_URL } from './viewer3d.js';
+    import { createViewer3D, getDefaultLogoUrl } from './viewer3d.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const isDebug = params.get('debug') === '1';
+    const lojaSlug = params.get('loja');
+
+    const telemetryEl = document.getElementById('telemetry');
+    if (isDebug) {
+      telemetryEl.style.display = 'flex';
+    }
 
     const state = {
-      catalogo: null,
+      config: null,
       categoriaAtiva: 'Todos',
       produtoAtual: null,
       tamanhoSelecionado: 'M',
-      custom3d: {
-        corHex: '#3d7be0',
-        urlLogo: DEFAULT_LOGO_URL,
-        nomeEstampa: 'Arte Padrão',
-        escala: 1.0,
-        posX: 0.0,
-        posY: 0.0
-      }
+      corAtual: { nome: 'Azul Royal', hex: '#3d7be0', escura: false },
+      zonaAtiva: 'frente',
+      layers: [
+        { zona: 'frente', arteUrl: getDefaultLogoUrl(false), isCustom: false, nomeEstampa: 'Arte Padrão', x: 0.50, y: 0.34, escala: 0.22 },
+        { zona: 'costas', arteUrl: null, isCustom: false, nomeEstampa: 'Sem estampa', x: 0.50, y: 0.38, escala: 0.28 }
+      ],
+      mockupDataUrl: null
     };
 
+    const thumbCache = new Map();
     const gridEl = document.getElementById('vitrine-grid');
     const filtersEl = document.getElementById('category-filters');
     const sheetEl = document.getElementById('product-sheet');
@@ -833,14 +966,18 @@
     const stagePhotoEl = document.getElementById('stage-photo');
     const custom3dBox = document.getElementById('custom-3d-box');
     const loading3dEl = document.getElementById('loading-3d');
+    const quoteModalEl = document.getElementById('quote-modal');
 
     const telFps = document.getElementById('tel-fps');
     const telGlb = document.getElementById('tel-glb');
     const telMem = document.getElementById('tel-mem');
+    const telUvWrap = document.getElementById('tel-uv-wrap');
+    const telUv = document.getElementById('tel-uv');
 
     const viewer = createViewer3D({
       container: document.getElementById('canvas-3d'),
       vrSlot: document.getElementById('vr-slot'),
+      debug: isDebug,
       onLoading: (isLoading) => {
         loading3dEl.classList.toggle('active', isLoading);
       },
@@ -849,13 +986,132 @@
         if (glbMs !== null && glbMs !== undefined) telGlb.textContent = `${glbMs} ms`;
         if (memMB !== null && memMB !== undefined) telMem.textContent = `${memMB.toFixed(2)} MB`;
       },
+      onDebugUv: (uv) => {
+        telUvWrap.style.display = 'inline';
+        telUv.textContent = `${uv.x.toFixed(3)},${uv.y.toFixed(3)}`;
+      },
       onError: (msg) => {
         document.getElementById('loading-3d-text').textContent = msg;
       }
     });
 
     function formatBRL(val) {
-      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function isColorDark(hex) {
+      const c = hex.replace('#', '');
+      const r = parseInt(c.substring(0, 2), 16) / 255;
+      const g = parseInt(c.substring(2, 4), 16) / 255;
+      const b = parseInt(c.substring(4, 6), 16) / 255;
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.35;
+    }
+
+    // Gera thumbnail ghost mannequin 3:4 via canvas offscreen para produtos sem foto externa
+    function generateGhostThumbnail(produto) {
+      const primaryHex = produto.cores?.[0]?.hex || '#cbd5e1';
+      const key = `${produto.id}-${primaryHex}`;
+      if (thumbCache.has(key)) return thumbCache.get(key);
+
+      const w = 480;
+      const h = 640;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      // Fundo padronizado #f3f4f6
+      ctx.fillStyle = '#f3f4f6';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 14;
+      ctx.fillStyle = primaryHex;
+
+      const cat = (produto.categoria || '').toLowerCase();
+      ctx.beginPath();
+      if (cat.includes('jeans') || cat.includes('short')) {
+        const isShort = cat.includes('short');
+        const legBottom = isShort ? 430 : 540;
+        ctx.moveTo(145, 130);
+        ctx.lineTo(335, 130);
+        ctx.lineTo(355, legBottom);
+        ctx.lineTo(255, legBottom);
+        ctx.lineTo(240, 290);
+        ctx.lineTo(225, legBottom);
+        ctx.lineTo(125, legBottom);
+        ctx.closePath();
+      } else if (cat.includes('vestido')) {
+        ctx.moveTo(185, 115);
+        ctx.quadraticCurveTo(240, 148, 295, 115);
+        ctx.lineTo(320, 155);
+        ctx.lineTo(300, 260);
+        ctx.lineTo(365, 535);
+        ctx.quadraticCurveTo(240, 555, 115, 535);
+        ctx.lineTo(180, 260);
+        ctx.lineTo(160, 155);
+        ctx.closePath();
+      } else {
+        // Silhueta camiseta / casaco / blusa ghost mannequin
+        ctx.moveTo(182, 125);
+        ctx.quadraticCurveTo(240, 162, 298, 125);
+        ctx.lineTo(358, 152);
+        ctx.lineTo(418, 250);
+        ctx.lineTo(364, 295);
+        ctx.lineTo(334, 245);
+        ctx.lineTo(334, 520);
+        ctx.quadraticCurveTo(240, 534, 146, 520);
+        ctx.lineTo(146, 245);
+        ctx.lineTo(116, 295);
+        ctx.lineTo(62, 250);
+        ctx.lineTo(122, 152);
+        ctx.closePath();
+      }
+      ctx.fill();
+      ctx.restore();
+
+      // Sombreamento sutil para volume ghost mannequin
+      const grad = ctx.createLinearGradient(0, 110, 0, 540);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+      grad.addColorStop(0.5, 'rgba(0, 0, 0, 0.02)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0.12)');
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+
+      const url = c.toDataURL('image/png');
+      thumbCache.set(key, url);
+      return url;
+    }
+
+    function applyTenantTheme(tenant) {
+      const root = document.documentElement;
+      if (tenant?.corPrimaria) {
+        root.style.setProperty('--accent', tenant.corPrimaria);
+        root.style.setProperty('--accent-hover', tenant.corPrimaria);
+      }
+      if (tenant?.corDestaque) {
+        root.style.setProperty('--badge-3d', tenant.corDestaque);
+      }
+      const nome = tenant?.nome || 'Estamparia Faro';
+      document.getElementById('store-name').textContent = nome;
+      document.title = `${nome} — Vitrine 3D`;
+    }
+
+    async function loadConfig() {
+      if (lojaSlug) {
+        try {
+          const resp = await fetch(`./configs/${encodeURIComponent(lojaSlug)}.json`);
+          if (resp.ok) return await resp.json();
+        } catch (err) {
+          console.warn('Fallback para config.json:', err);
+        }
+      }
+      const resp = await fetch('./config.json');
+      return await resp.json();
     }
 
     function renderFilters(produtos) {
@@ -886,21 +1142,15 @@
         card.className = 'card';
         card.dataset.id = p.id;
 
-        const is3d = Boolean(p.modelo3d);
-        const mediaHtml = p.foto
-          ? `<img src="${p.foto}" alt="${p.nome}" loading="lazy" />`
-          : `<div class="card-placeholder">
-               <div class="color-orb" style="background:${p.cor || '#cbd5e1'}"></div>
-               <span class="placeholder-cat">${p.categoria}</span>
-             </div>`;
-
+        const is3d = p.tipo === '3d' && Boolean(p.glbUrl);
+        const thumbSrc = p.imagemUrl || generateGhostThumbnail(p);
         const badgeHtml = is3d
           ? `<span class="badge-mode badge-3d">3D Interativo</span>`
-          : `<span class="badge-mode badge-foto">${p.foto ? 'Foto' : 'Catálogo'}</span>`;
+          : `<span class="badge-mode badge-foto">${p.imagemUrl ? 'Foto' : 'Catálogo'}</span>`;
 
         card.innerHTML = `
           <div class="card-media">
-            ${mediaHtml}
+            <img src="${thumbSrc}" alt="${p.nome}" loading="lazy" />
             ${badgeHtml}
           </div>
           <div class="card-body">
@@ -918,38 +1168,14 @@
       });
     }
 
-    function updateWhatsAppLink() {
-      const p = state.produtoAtual;
-      if (!p || !state.catalogo) return;
-
-      const numero = (state.catalogo.whatsapp || '5512988600746').replace(/\D/g, '');
-      const linhas = [
-        `Olá! Gostaria de pedir um orçamento:`,
-        `• Produto: ${p.nome} (${formatBRL(p.preco)})`,
-        `• Tamanho: ${state.tamanhoSelecionado}`
-      ];
-
-      if (p.modelo3d) {
-        linhas.push(`• Cor selecionada (3D): ${state.custom3d.corHex}`);
-        linhas.push(`• Estampa: ${state.custom3d.nomeEstampa}`);
-        if (state.custom3d.urlLogo) {
-          linhas.push(`• Ajuste estampa: Escala ${state.custom3d.escala.toFixed(2)}×, X ${state.custom3d.posX.toFixed(2)}, Y ${state.custom3d.posY.toFixed(2)}`);
-        }
-      }
-
-      const texto = encodeURIComponent(linhas.join('\n'));
-      document.getElementById('btn-whatsapp').href = `https://wa.me/${numero}?text=${texto}`;
-    }
-
     function renderSizes(p) {
       const sizesEl = document.getElementById('sheet-sizes');
-      const opcoes = p.tipo === 'tenis'
-        ? ['38', '39', '40', '41', '42']
-        : p.tipo === 'jeans'
-          ? ['38', '40', '42', '44']
-          : ['P', 'M', 'G', 'GG'];
+      const grades = state.config?.grades || {};
+      const gradeKey = p.grade === 'infantil' ? 'infantil' : 'adulto';
+      const opcoes = grades[gradeKey] || ['PP', 'P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
 
-      state.tamanhoSelecionado = opcoes[1] || opcoes[0];
+      document.getElementById('grade-label').textContent = gradeKey === 'infantil' ? 'Grade Infantil' : 'Grade Adulto';
+      state.tamanhoSelecionado = opcoes[Math.min(2, opcoes.length - 1)] || opcoes[0];
       sizesEl.innerHTML = '';
 
       opcoes.forEach((sz) => {
@@ -960,24 +1186,94 @@
         btn.addEventListener('click', () => {
           state.tamanhoSelecionado = sz;
           sizesEl.querySelectorAll('.size-btn').forEach((b) => b.classList.toggle('active', b.textContent === sz));
-          updateWhatsAppLink();
         });
         sizesEl.appendChild(btn);
       });
     }
 
-    function sync3dControlsUI() {
-      const picker = document.getElementById('color-picker');
-      picker.value = state.custom3d.corHex;
-      document.querySelectorAll('.swatch').forEach((s) => {
-        s.classList.toggle('active', s.dataset.color.toLowerCase() === state.custom3d.corHex.toLowerCase());
+    function renderSwatches(p) {
+      const swatchesEl = document.getElementById('swatches');
+      swatchesEl.innerHTML = '';
+      const cores = p.cores?.length ? p.cores : [{ nome: 'Azul Padrão', hex: '#3d7be0', escura: false }];
+
+      cores.forEach((cor) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch' + (cor.hex.toLowerCase() === state.corAtual.hex.toLowerCase() ? ' active' : '');
+        btn.style.background = cor.hex;
+        btn.title = cor.nome;
+        btn.dataset.color = cor.hex;
+        btn.addEventListener('click', () => selectColor(cor));
+        swatchesEl.appendChild(btn);
       });
-      document.getElementById('slider-scale').value = state.custom3d.escala;
-      document.getElementById('slider-x').value = state.custom3d.posX;
-      document.getElementById('slider-y').value = state.custom3d.posY;
-      document.getElementById('val-scale').textContent = `${state.custom3d.escala.toFixed(2)}×`;
-      document.getElementById('val-x').textContent = state.custom3d.posX.toFixed(2);
-      document.getElementById('val-y').textContent = state.custom3d.posY.toFixed(2);
+
+      const picker = document.createElement('input');
+      picker.type = 'color';
+      picker.id = 'color-picker';
+      picker.value = state.corAtual.hex;
+      picker.title = 'Cor personalizada';
+      picker.addEventListener('input', (e) => {
+        const hex = e.target.value;
+        selectColor({ nome: `Personalizada (${hex})`, hex, escura: isColorDark(hex) });
+      });
+      swatchesEl.appendChild(picker);
+      document.getElementById('color-name-label').textContent = state.corAtual.nome;
+    }
+
+    function selectColor(cor) {
+      state.corAtual = cor;
+      document.getElementById('color-name-label').textContent = cor.nome;
+
+      for (const layer of state.layers) {
+        if (!layer.isCustom && layer.arteUrl) {
+          layer.arteUrl = getDefaultLogoUrl(cor.escura);
+        }
+      }
+
+      document.querySelectorAll('.swatch').forEach((s) => {
+        s.classList.toggle('active', s.dataset.color.toLowerCase() === cor.hex.toLowerCase());
+      });
+      const picker = document.getElementById('color-picker');
+      if (picker) picker.value = cor.hex;
+
+      viewer.updateColor(cor.hex, cor.escura, true);
+    }
+
+    function getActiveLayer() {
+      return state.layers.find((l) => l.zona === state.zonaAtiva);
+    }
+
+    function syncLayerControlsUI() {
+      const layer = getActiveLayer();
+      if (!layer) return;
+
+      document.querySelectorAll('.zone-tab').forEach((tab) => {
+        const active = tab.dataset.zone === state.zonaAtiva;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+
+      document.getElementById('zone-upload-title').textContent =
+        state.zonaAtiva === 'frente' ? 'Arte Frontal (PNG / SVG)' : 'Arte Costas (PNG / SVG)';
+      document.getElementById('zone-art-name').textContent = layer.nomeEstampa || 'Sem estampa';
+
+      document.getElementById('slider-scale').value = layer.escala;
+      document.getElementById('slider-x').value = layer.x;
+      document.getElementById('slider-y').value = layer.y;
+      document.getElementById('val-scale').textContent = layer.escala.toFixed(2);
+      document.getElementById('val-x').textContent = layer.x.toFixed(2);
+      document.getElementById('val-y').textContent = layer.y.toFixed(2);
+    }
+
+    function setActiveZone(zona) {
+      state.zonaAtiva = zona;
+      syncLayerControlsUI();
+
+      const view = zona === 'frente' ? 'front' : 'back';
+      document.querySelectorAll('.cam-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.view === view);
+      });
+      viewer.setCameraPreset(view, true);
     }
 
     async function openProduct(p) {
@@ -989,10 +1285,10 @@
 
       renderSizes(p);
 
-      const is3d = Boolean(p.modelo3d);
+      const is3d = p.tipo === '3d' && Boolean(p.glbUrl);
       document.getElementById('sheet-mode-label').textContent = is3d
         ? 'Provador 3D Interativo (Ghost Mannequin)'
-        : 'Ficha do Produto (Foto / Catálogo)';
+        : 'Ficha do Produto';
 
       stage3dEl.classList.toggle('active', is3d);
       stagePhotoEl.classList.toggle('active', !is3d);
@@ -1001,39 +1297,46 @@
       sheetEl.classList.add('open');
       sheetEl.setAttribute('aria-hidden', 'false');
 
+      state.corAtual = p.cores?.[0] || { nome: 'Azul Padrão', hex: '#3d7be0', escura: false };
+
       if (is3d) {
-        state.custom3d.corHex = p.cor || '#3d7be0';
-        state.custom3d.urlLogo = DEFAULT_LOGO_URL;
-        state.custom3d.nomeEstampa = 'Arte Padrão';
-        state.custom3d.escala = 1.0;
-        state.custom3d.posX = 0.0;
-        state.custom3d.posY = 0.0;
-        sync3dControlsUI();
-        updateWhatsAppLink();
+        state.zonaAtiva = 'frente';
+        state.layers = [
+          {
+            zona: 'frente',
+            arteUrl: getDefaultLogoUrl(state.corAtual.escura),
+            isCustom: false,
+            nomeEstampa: 'Arte Padrão',
+            x: 0.50,
+            y: 0.34,
+            escala: 0.22
+          },
+          {
+            zona: 'costas',
+            arteUrl: null,
+            isCustom: false,
+            nomeEstampa: 'Sem estampa',
+            x: 0.50,
+            y: 0.38,
+            escala: 0.28
+          }
+        ];
+
+        renderSwatches(p);
+        syncLayerControlsUI();
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === 'front'));
 
         await viewer.open({
-          modelUrl: p.modelo3d,
-          hdrUrl: p.hdri || '../poc-faro-3d/studio.hdr',
-          corHex: state.custom3d.corHex,
-          urlLogo: state.custom3d.urlLogo,
-          escalaLogo: state.custom3d.escala,
-          posX: state.custom3d.posX,
-          posY: state.custom3d.posY
+          modelUrl: p.glbUrl,
+          hdrUrl: p.hdriUrl || '../poc-faro-3d/studio.hdr',
+          corHex: state.corAtual.hex,
+          escura: state.corAtual.escura,
+          layers: state.layers
         });
       } else {
         viewer.pause();
-        if (p.foto) {
-          stagePhotoEl.innerHTML = `<img src="${p.foto}" alt="${p.nome}" />`;
-        } else {
-          stagePhotoEl.innerHTML = `
-            <div class="photo-empty-box">
-              <div class="color-orb" style="width:84px;height:84px;background:${p.cor || '#cbd5e1'}"></div>
-              <div style="font-weight:700;font-size:15px">${p.nome}</div>
-              <div style="font-size:12px;color:var(--muted)">Peça sem foto cadastrada — cor referência ${p.cor || ''}</div>
-            </div>
-          `;
-        }
-        updateWhatsAppLink();
+        const imgSrc = p.imagemUrl || generateGhostThumbnail(p);
+        stagePhotoEl.innerHTML = `<img src="${imgSrc}" alt="${p.nome}" />`;
       }
     }
 
@@ -1044,84 +1347,187 @@
       state.produtoAtual = null;
     }
 
+    function buildWhatsAppUrl() {
+      const p = state.produtoAtual;
+      const tenant = state.config?.tenant || {};
+      const numero = (tenant.whatsapp || '5512988600746').replace(/\D/g, '');
+      const qty = Math.max(1, parseInt(document.getElementById('quote-qty').value || '1', 10));
+      const notes = document.getElementById('quote-notes').value.trim();
+
+      const linhas = [
+        `Olá! Gostaria de pedir um orçamento:`,
+        `• Loja: ${tenant.nome || 'Estamparia Faro'}`,
+        `• Peça: ${p.nome} (${formatBRL(p.preco)})`,
+        `• Cor: ${state.corAtual.nome} (${state.corAtual.hex})`,
+        `• Tamanho: ${state.tamanhoSelecionado}`,
+        `• Quantidade: ${qty}`
+      ];
+
+      if (p.tipo === '3d') {
+        const f = state.layers[0];
+        const c = state.layers[1];
+        linhas.push(`• Frente: ${f.arteUrl ? `${f.nomeEstampa} (Tam ${f.escala.toFixed(2)}, X ${f.x.toFixed(2)}, Y ${f.y.toFixed(2)})` : 'Sem estampa'}`);
+        linhas.push(`• Costas: ${c.arteUrl ? `${c.nomeEstampa} (Tam ${c.escala.toFixed(2)}, X ${c.x.toFixed(2)}, Y ${c.y.toFixed(2)})` : 'Sem estampa'}`);
+      }
+
+      if (notes) {
+        linhas.push(`• Observações: ${notes}`);
+      }
+
+      return `https://wa.me/${numero}?text=${encodeURIComponent(linhas.join('\n'))}`;
+    }
+
+    function refreshQuoteModalLinks() {
+      const p = state.produtoAtual;
+      if (!p) return;
+      const qty = Math.max(1, parseInt(document.getElementById('quote-qty').value || '1', 10));
+      const f = state.layers[0];
+      const c = state.layers[1];
+
+      const summaryEl = document.getElementById('quote-summary');
+      summaryEl.innerHTML = `
+        <strong>${state.config?.tenant?.nome || 'Estamparia Faro'}</strong> &bull; ${p.nome}<br/>
+        Cor: <strong>${state.corAtual.nome}</strong> &bull; Tamanho: <strong>${state.tamanhoSelecionado}</strong> &bull; Qtd: <strong>${qty}</strong>
+        ${p.tipo === '3d' ? `<br/>Frente: ${f.arteUrl ? f.nomeEstampa : 'Sem estampa'} &bull; Costas: ${c.arteUrl ? c.nomeEstampa : 'Sem estampa'}` : ''}
+      `;
+      document.getElementById('btn-confirm-whatsapp').href = buildWhatsAppUrl();
+    }
+
+    function openQuoteModal() {
+      const p = state.produtoAtual;
+      if (!p) return;
+
+      let dataUrl = null;
+      if (p.tipo === '3d') {
+        dataUrl = viewer.captureMockup();
+      } else {
+        dataUrl = p.imagemUrl || generateGhostThumbnail(p);
+      }
+
+      state.mockupDataUrl = dataUrl;
+      document.getElementById('quote-mockup-img').src = dataUrl;
+
+      const dlBtn = document.getElementById('btn-download-mockup');
+      dlBtn.href = dataUrl;
+      dlBtn.download = `mockup-${p.id}-${state.corAtual.nome.toLowerCase().replace(/\s+/g, '-')}.png`;
+
+      document.getElementById('quote-qty').value = '1';
+      document.getElementById('quote-notes').value = '';
+      refreshQuoteModalLinks();
+
+      quoteModalEl.classList.add('open');
+    }
+
+    function closeQuoteModal() {
+      quoteModalEl.classList.remove('open');
+    }
+
+    // Event bindings
     document.getElementById('btn-close-sheet').addEventListener('click', closeProduct);
+    document.getElementById('btn-open-quote').addEventListener('click', openQuoteModal);
+    document.getElementById('btn-close-quote').addEventListener('click', closeQuoteModal);
+    document.getElementById('quote-qty').addEventListener('input', refreshQuoteModalLinks);
+    document.getElementById('quote-notes').addEventListener('input', refreshQuoteModalLinks);
+
+    quoteModalEl.addEventListener('click', (e) => {
+      if (e.target === quoteModalEl) closeQuoteModal();
+    });
+
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sheetEl.classList.contains('open')) {
-        closeProduct();
+      if (e.key === 'Escape') {
+        if (quoteModalEl.classList.contains('open')) {
+          closeQuoteModal();
+        } else if (sheetEl.classList.contains('open')) {
+          closeProduct();
+        }
       }
     });
 
-    // Bindings 3D
-    function setColor(hex) {
-      state.custom3d.corHex = hex;
-      sync3dControlsUI();
-      updateWhatsAppLink();
-      viewer.atualizarCamiseta(hex, state.custom3d.urlLogo, state.custom3d.escala, state.custom3d.posX, state.custom3d.posY);
-    }
-
-    document.querySelectorAll('.swatch').forEach((btn) => {
-      btn.addEventListener('click', () => setColor(btn.dataset.color));
+    document.querySelectorAll('.zone-tab').forEach((tab) => {
+      tab.addEventListener('click', () => setActiveZone(tab.dataset.zone));
     });
-    document.getElementById('color-picker').addEventListener('input', (e) => setColor(e.target.value));
 
     document.getElementById('logo-upload').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      state.custom3d.urlLogo = URL.createObjectURL(file);
-      state.custom3d.nomeEstampa = file.name;
-      updateWhatsAppLink();
-      viewer.atualizarCamiseta(state.custom3d.corHex, state.custom3d.urlLogo, state.custom3d.escala, state.custom3d.posX, state.custom3d.posY);
+      const layer = getActiveLayer();
+      layer.arteUrl = URL.createObjectURL(file);
+      layer.isCustom = true;
+      layer.nomeEstampa = file.name;
+      syncLayerControlsUI();
+      viewer.updateLayer(state.zonaAtiva, {
+        arteUrl: layer.arteUrl,
+        isCustom: true,
+        nomeEstampa: layer.nomeEstampa
+      }, true);
+      e.target.value = '';
     });
 
     document.getElementById('btn-default-logo').addEventListener('click', () => {
-      state.custom3d.urlLogo = DEFAULT_LOGO_URL;
-      state.custom3d.nomeEstampa = 'Arte Padrão';
-      updateWhatsAppLink();
-      viewer.atualizarCamiseta(state.custom3d.corHex, state.custom3d.urlLogo, state.custom3d.escala, state.custom3d.posX, state.custom3d.posY);
+      const layer = getActiveLayer();
+      layer.arteUrl = getDefaultLogoUrl(state.corAtual.escura);
+      layer.isCustom = false;
+      layer.nomeEstampa = 'Arte Padrão';
+      syncLayerControlsUI();
+      viewer.updateLayer(state.zonaAtiva, {
+        arteUrl: layer.arteUrl,
+        isCustom: false,
+        nomeEstampa: layer.nomeEstampa
+      }, true);
     });
 
     document.getElementById('btn-clear-logo').addEventListener('click', () => {
-      state.custom3d.urlLogo = null;
-      state.custom3d.nomeEstampa = 'Sem estampa';
-      updateWhatsAppLink();
-      viewer.atualizarCamiseta(state.custom3d.corHex, null, state.custom3d.escala, state.custom3d.posX, state.custom3d.posY);
+      const layer = getActiveLayer();
+      layer.arteUrl = null;
+      layer.isCustom = false;
+      layer.nomeEstampa = 'Sem estampa';
+      syncLayerControlsUI();
+      viewer.updateLayer(state.zonaAtiva, {
+        arteUrl: null,
+        isCustom: false,
+        nomeEstampa: 'Sem estampa'
+      }, true);
     });
 
     const sliderScale = document.getElementById('slider-scale');
     const sliderX = document.getElementById('slider-x');
     const sliderY = document.getElementById('slider-y');
 
-    function onSliderChange() {
-      state.custom3d.escala = parseFloat(sliderScale.value);
-      state.custom3d.posX = parseFloat(sliderX.value);
-      state.custom3d.posY = parseFloat(sliderY.value);
-      document.getElementById('val-scale').textContent = `${state.custom3d.escala.toFixed(2)}×`;
-      document.getElementById('val-x').textContent = state.custom3d.posX.toFixed(2);
-      document.getElementById('val-y').textContent = state.custom3d.posY.toFixed(2);
-      updateWhatsAppLink();
-      viewer.atualizarCamiseta(state.custom3d.corHex, state.custom3d.urlLogo, state.custom3d.escala, state.custom3d.posX, state.custom3d.posY);
+    function onSliderInput() {
+      const layer = getActiveLayer();
+      layer.escala = parseFloat(sliderScale.value);
+      layer.x = parseFloat(sliderX.value);
+      layer.y = parseFloat(sliderY.value);
+      document.getElementById('val-scale').textContent = layer.escala.toFixed(2);
+      document.getElementById('val-x').textContent = layer.x.toFixed(2);
+      document.getElementById('val-y').textContent = layer.y.toFixed(2);
+
+      // Debounce 100ms no redesenho do CanvasTexture
+      viewer.updateLayer(state.zonaAtiva, {
+        escala: layer.escala,
+        x: layer.x,
+        y: layer.y
+      }, false);
     }
 
-    sliderScale.addEventListener('input', onSliderChange);
-    sliderX.addEventListener('input', onSliderChange);
-    sliderY.addEventListener('input', onSliderChange);
+    sliderScale.addEventListener('input', onSliderInput);
+    sliderX.addEventListener('input', onSliderInput);
+    sliderY.addEventListener('input', onSliderInput);
 
     document.querySelectorAll('.cam-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        viewer.setCameraPreset(btn.dataset.view);
+        viewer.setCameraPreset(btn.dataset.view, true);
       });
     });
 
-    // Boot da Vitrine (apenas JSON, sem carregar 3D)
     async function init() {
-      const resp = await fetch('./catalogo.json');
-      const data = await resp.json();
-      state.catalogo = data;
-      document.getElementById('store-name').textContent = data.loja || 'Loja VR Control4 — Lab Teste';
-      renderFilters(data.produtos || []);
-      renderVitrine(data.produtos || []);
+      const cfg = await loadConfig();
+      state.config = cfg;
+      applyTenantTheme(cfg.tenant);
+      renderFilters(cfg.produtos || []);
+      renderVitrine(cfg.produtos || []);
     }
 
     init();

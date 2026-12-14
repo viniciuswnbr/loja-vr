@@ -1,0 +1,166 @@
+{
+  "tenant": {
+    "nome": "Estamparia Faro",
+    "whatsapp": "5512988600746",
+    "corPrimaria": "#111827",
+    "corDestaque": "#2563eb"
+  },
+  "grades": {
+    "adulto": ["PP", "P", "M", "G", "GG", "G1", "G2", "G3"],
+    "infantil": ["01", "02", "04", "06", "08", "10", "12", "14", "16"]
+  },
+  "produtos": [
+    {
+      "id": "camiseta-azul",
+      "nome": "Camiseta Algodão Premium",
+      "categoria": "Camisetas",
+      "preco": 79.9,
+      "tipo": "3d",
+      "glbUrl": "../poc-faro-3d/camiseta.glb",
+      "hdriUrl": "../poc-faro-3d/studio.hdr",
+      "imagemUrl": "../produtos/camiseta-azul.jpg",
+      "grade": "adulto",
+      "descricao": "Malha 100% algodão penteado fio 30.1 com acabamento fosco. Personalize cor e estampas frente e costas em 3D.",
+      "cores": [
+        { "nome": "Azul Royal", "hex": "#3d7be0", "escura": false },
+        { "nome": "Branco Off-White", "hex": "#f8fafc", "escura": false },
+        { "nome": "Preto Jet", "hex": "#18181b", "escura": true },
+        { "nome": "Azul Marinho", "hex": "#1e3a8a", "escura": true },
+        { "nome": "Bordô", "hex": "#991b1b", "escura": true },
+        { "nome": "Verde Musgo", "hex": "#166534", "escura": true }
+      ]
+    },
+    {
+      "id": "camiseta-infantil",
+      "nome": "Camiseta Infantil Algodão",
+      "categoria": "Camisetas",
+      "preco": 59.9,
+      "tipo": "3d",
+      "glbUrl": "../poc-faro-3d/camiseta.glb",
+      "hdriUrl": "../poc-faro-3d/studio.hdr",
+      "imagemUrl": "",
+      "grade": "infantil",
+      "descricao": "Modelagem infantil confortável em 100% algodão macio, pronta para estampa frente e costas.",
+      "cores": [
+        { "nome": "Branco", "hex": "#f8fafc", "escura": false },
+        { "nome": "Azul Celeste", "hex": "#38bdf8", "escura": false },
+        { "nome": "Preto", "hex": "#18181b", "escura": true },
+        { "nome": "Vermelho", "hex": "#dc2626", "escura": true }
+      ]
+    },
+    {
+      "id": "camisa-branca",
+      "nome": "Camisa Social Branca",
+      "categoria": "Camisetas",
+      "preco": 199.9,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "",
+      "grade": "adulto",
+      "descricao": "Corte alfaiataria leve em tricoline macia para uso diário ou eventos.",
+      "cores": [
+        { "nome": "Branco", "hex": "#f2f2f2", "escura": false },
+        { "nome": "Azul Claro", "hex": "#bfdbfe", "escura": false }
+      ]
+    },
+    {
+      "id": "jeans-escuro",
+      "nome": "Jeans Escuro Slim",
+      "categoria": "Jeans",
+      "preco": 299.9,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "../produtos/jeans-escuro.jpg",
+      "grade": "adulto",
+      "descricao": "Denim escuro com elastano e modelagem slim confortável.",
+      "cores": [
+        { "nome": "Índigo Escuro", "hex": "#2f4e8f", "escura": true }
+      ]
+    },
+    {
+      "id": "jeans-claro",
+      "nome": "Jeans Clássico Claro",
+      "categoria": "Jeans",
+      "preco": 279.9,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "",
+      "grade": "adulto",
+      "descricao": "Lavagem clássica estonada com cintura média e acabamento reforçado.",
+      "cores": [
+        { "nome": "Azul Estonado", "hex": "#4b6fb8", "escura": false }
+      ]
+    },
+    {
+      "id": "vestido-floral",
+      "nome": "Vestido Floral",
+      "categoria": "Vestidos",
+      "preco": 349.9,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "../produtos/vestido-floral.jpg",
+      "grade": "adulto",
+      "descricao": "Vestido midi fluido com estampa floral exclusiva e caimento leve.",
+      "cores": [
+        { "nome": "Rosa Floral", "hex": "#e0407a", "escura": false }
+      ]
+    },
+    {
+      "id": "vestido-roxo",
+      "nome": "Vestido Liso Roxo",
+      "categoria": "Vestidos",
+      "preco": 259.9,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "",
+      "grade": "adulto",
+      "descricao": "Vestido evasê em crepe acetinado com decote discreto.",
+      "cores": [
+        { "nome": "Roxo Ameixa", "hex": "#7b4fd0", "escura": true }
+      ]
+    },
+    {
+      "id": "casaco-inverno",
+      "nome": "Casaco Inverno",
+      "categoria": "Casacos",
+      "preco": 429.9,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "",
+      "grade": "adulto",
+      "descricao": "Casaco estruturado térmico com forro interno macio.",
+      "cores": [
+        { "nome": "Vermelho Carmim", "hex": "#c0392b", "escura": true },
+        { "nome": "Preto", "hex": "#18181b", "escura": true }
+      ]
+    },
+    {
+      "id": "short-verao",
+      "nome": "Short Verão",
+      "categoria": "Shorts",
+      "preco": 129.9,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "",
+      "grade": "adulto",
+      "descricao": "Short leve em sarja macia ideal para dias quentes.",
+      "cores": [
+        { "nome": "Mostarda", "hex": "#f2a900", "escura": false }
+      ]
+    },
+    {
+      "id": "blusa-trico",
+      "nome": "Blusa de Tricô",
+      "categoria": "Blusas",
+      "preco": 169.9,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "",
+      "grade": "adulto",
+      "descricao": "Tricô de ponto aberto com toque suave e caimento solto.",
+      "cores": [
+        { "nome": "Lilás", "hex": "#9b59b6", "escura": false }
+      ]
+    }
+  ]
+}
