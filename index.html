@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Loja VR WebXR Control4</title>
@@ -29,6 +29,22 @@ canvas{display:block}
 #araraList h3{font-size:12px;padding:2px 8px 4px;opacity:.8}
 #araraList div.it{padding:4px 8px;cursor:pointer;border-radius:4px}
 #araraList div.it:hover,#araraList div.sel{background:rgba(0,212,170,.55)}
+#estampa{position:absolute;right:14px;bottom:78px;width:236px;display:none;background:rgba(255,255,255,.97);border:3px solid #7b4fa8;border-radius:10px;padding:8px 10px;color:#222;font-size:12px;z-index:130;pointer-events:auto;max-height:calc(100vh - 150px);overflow:auto}
+#estampa h4{font-size:13px;color:#5b2f8a;margin-bottom:5px}
+#estampa .row{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 7px;align-items:center}
+#estampa .lb{font-weight:700;font-size:11px;color:#555;margin-top:2px}
+#estampa button{padding:5px 8px;border:1px solid #b9a5d6;border-radius:5px;background:#f4eefb;color:#222;font-size:11px;font-weight:600;cursor:pointer}
+#estampa button:hover{background:#e3d6f4}
+#estampa button.on{background:#7b4fa8;color:#fff;border-color:#7b4fa8}
+#estampa button.up{background:#00a37f;color:#fff;border-color:#00a37f;width:100%;padding:7px;font-size:12px}
+#estampa button.wa{background:#25d366;color:#fff;border-color:#1da851;width:100%;padding:8px;font-size:13px;margin-top:4px}
+#estampa .sw{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid #999}
+#estampa .sw.on{outline:3px solid #7b4fa8;outline-offset:1px}
+#estampa .ex{width:44px;height:44px;padding:2px;background:#ddd}
+#estampa .ex canvas{width:100%;height:100%;display:block;border-radius:3px}
+#estampa #prevEstampa{width:100%;border-radius:6px;display:block;margin-bottom:6px}
+#estampa .hint{font-size:10px;color:#777;margin-top:3px}
+body.inbooth #heldPiece{display:none !important}
 </style>
 </head>
 <body>
@@ -41,6 +57,7 @@ canvas{display:block}
 <div id="heldPiece">PEÇA</div>
 <div id="fitMsg"></div>
 <div id="fotoDestaque"></div>
+<div id="estampa"></div>
 <div id="loadError">⚠️ Erro ao carregar a cena 3D (Three.js/CDN). Verifique sua conexão, recarregue a página (F5) e veja detalhes no console (F12).</div>
 </div>
 <script>
@@ -397,15 +414,19 @@ const mannequin = new THREE.Group();
   mannequin.position.set(6.4, 0, -5.7); mannequin.rotation.y = Math.PI; // de frente para o espelho
   scene.add(mannequin);
 }
+const custom = { cor: null, tex: null, aspect: 1, nome: '', tam: 'media', pos: 'peito', v: 0 };
 let mannequinDress = null;
 function dressMannequin(p) {
   if (mannequinDress) { mannequin.remove(mannequinDress); mannequinDress = null; }
   if (!p) return;
-  mannequinDress = createPiece(p, false, false);
+  const usaCustom = !!(custom.cor || custom.tex);
+  mannequinDress = usaCustom ? customGarment(p) : createPiece(p, false, false);
   mannequinDress.position.y = GARMENT_ATTACH[p.tipo] || 1.4;
   mannequinDress.scale.setScalar(p.tipo === 'tenis' ? 1.0 : 1.12);
   if (p.tipo === 'tenis') mannequinDress.position.y = 0.38;
-  if (p.tex) mannequinDress.position.z = 0.17;
+  if (usaCustom && DECAL_CFG[p.tipo]) mannequinDress.position.z = 0.17; // à frente do torso, visível no espelho
+  else if (p.tex && !usaCustom) mannequinDress.position.z = 0.17;
+  addDecal(mannequinDress, p);
   mannequin.add(mannequinDress);
 }
 
@@ -501,6 +522,134 @@ function nextPiece() {
   selectArara(produtos[(i + 1) % produtos.length]); pieceHeld = true; refreshHeld();
 }
 
+// ---------- Estampa personalizada (etapa 4) ----------
+// Tudo roda no navegador: a arte enviada vira textura local, nada vai para servidor.
+const DECAL_CFG = {
+  camisa: { z: 0.045, y: { peito: -0.2, centro: -0.34 } }, blusa: { z: 0.045, y: { peito: -0.17, centro: -0.28 } },
+  casaco: { z: 0.06, y: { peito: -0.24, centro: -0.42 } }, vestido: { z: 0.08, y: { peito: -0.2, centro: -0.36 } }
+};
+const TAMANHOS = { pequena: 0.14, media: 0.22, grande: 0.32 };
+const CORES_BASE = { branca: '#f5f5f5', preta: '#1b1b1f', azul: '#2a62d6', vermelha: '#d12b2b' };
+const ARTES_EXEMPLO = [
+  { nome: 'Farol', draw(g, w) {
+    g.fillStyle = '#14233b'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, 7); g.fill();
+    g.strokeStyle = '#ffd43b'; g.lineWidth = 6; g.stroke();
+    g.fillStyle = 'rgba(255,212,59,.35)'; g.beginPath(); g.moveTo(w / 2, 78); g.lineTo(w - 24, 56); g.lineTo(w - 24, 104); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w / 2 - 22, 190); g.lineTo(w / 2 + 22, 190); g.lineTo(w / 2 + 12, 80); g.lineTo(w / 2 - 12, 80); g.fill();
+    g.fillStyle = '#e03131'; g.fillRect(w / 2 - 18, 130, 36, 22); g.fillStyle = '#ffd43b'; g.fillRect(w / 2 - 14, 68, 28, 14);
+    g.fillStyle = '#fff'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.fillText('FARO', w / 2, 232); } },
+  { nome: 'Onda', draw(g, w) {
+    g.fillStyle = '#0b7285'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, 7); g.fill();
+    g.strokeStyle = '#e3fafc'; g.lineWidth = 12; g.lineCap = 'round';
+    for (let r = 0; r < 3; r++) { g.beginPath(); for (let x = 40; x <= w - 40; x += 4) { const y = 90 + r * 34 + Math.sin((x + r * 20) / 16) * 11; x === 40 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
+    g.fillStyle = '#fff'; g.font = 'bold 40px Arial'; g.textAlign = 'center'; g.fillText('SURF', w / 2, 224); } },
+  { nome: 'Estrela', draw(g, w) {
+    g.fillStyle = '#d6336c'; g.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 58 : 122; g.lineTo(w / 2 + Math.cos(a) * r, 120 + Math.sin(a) * r); }
+    g.closePath(); g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = '#212529'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText('STAR CLUB', w / 2, 248); } }
+];
+function customGarment(p) {
+  const g = new THREE.Group();
+  const c = custom.cor ? new THREE.Color(CORES_BASE[custom.cor]) : p.cor;
+  g.add(makeGarment(p.tipo, c, false));
+  return g;
+}
+function decalSize() {
+  const s = TAMANHOS[custom.tam], a = custom.aspect;
+  return a >= 1 ? [s, s / a] : [s * a, s];
+}
+function addDecal(dress, p) {
+  const cfg = DECAL_CFG[p.tipo];
+  if (!custom.tex || !cfg) return;
+  const [w, h] = decalSize();
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: custom.tex, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
+  m.position.set(0, cfg.y[custom.pos], cfg.z + 0.004); dress.add(m);
+}
+// pré-visualização 2D (camiseta + arte) usada no painel e no quadro 3D do provador
+function drawPreview(cv) {
+  const g = cv.getContext('2d'), w = cv.width, h = cv.height;
+  g.fillStyle = '#e8dff3'; g.fillRect(0, 0, w, h);
+  const base = custom.cor ? CORES_BASE[custom.cor] : '#' + (selected ? selected.cor.getHexString() : 'cccccc');
+  g.fillStyle = base; g.strokeStyle = '#6b5a85'; g.lineWidth = 3;
+  const x0 = w * 0.2, x1 = w * 0.8, top = h * 0.14, bot = h * 0.9;
+  g.beginPath(); g.moveTo(x0, top); g.lineTo(w * 0.4, top); g.quadraticCurveTo(w / 2, top + h * 0.1, w * 0.6, top); g.lineTo(x1, top);
+  g.lineTo(w * 0.97, h * 0.33); g.lineTo(w * 0.83, h * 0.4); g.lineTo(x1, h * 0.33); g.lineTo(x1, bot); g.lineTo(x0, bot); g.lineTo(x0, h * 0.33);
+  g.lineTo(w * 0.17, h * 0.4); g.lineTo(w * 0.03, h * 0.33); g.closePath(); g.fill(); g.stroke();
+  if (custom.tex) {
+    const k = TAMANHOS[custom.tam] / 0.5 * (x1 - x0), a = custom.aspect;
+    const dw = a >= 1 ? k : k * a, dh = a >= 1 ? k / a : k;
+    const cy = top + (bot - top) * (custom.pos === 'peito' ? 0.3 : 0.5);
+    g.drawImage(custom.tex.image, w / 2 - dw / 2, cy - dh / 2, dw, dh);
+  }
+}
+const panelCv = document.createElement('canvas'); panelCv.width = 256; panelCv.height = 320;
+const panelTex = new THREE.CanvasTexture(panelCv); panelTex.colorSpace = THREE.SRGBColorSpace;
+function paintPanel() {
+  drawPreview(panelCv); panelTex.needsUpdate = true;
+  panelMat.map = panelTex; panelMat.needsUpdate = true; panel.scale.set(1, 1, 1);
+}
+function setArt(cv, nome) {
+  custom.tex = new THREE.CanvasTexture(cv); custom.tex.colorSpace = THREE.SRGBColorSpace; custom.tex.anisotropy = 4;
+  custom.aspect = cv.width / cv.height; custom.nome = nome; changed();
+}
+function ensureHeld() {
+  if (selected && pieceHeld) return;
+  const p = selected || produtos.find(x => DECAL_CFG[x.tipo]) || produtos[0];
+  if (!p) return;
+  selectArara(p); pieceHeld = true; refreshHeld();
+}
+function changed() { custom.v++; ensureHeld(); }
+function loadArtFile(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 512 / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * s)); cv.height = Math.max(1, Math.round(img.height * s));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url); setArt(cv, 'arquivo "' + file.name + '"');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); alert('Não consegui ler essa imagem. Use PNG ou JPG.'); };
+  img.src = url;
+}
+function orcamentoURL() {
+  const p = selected; const num = String(catalogo.whatsapp || '').replace(/\D/g, '');
+  const cor = custom.cor ? custom.cor : 'original da peça';
+  const arte = custom.tex ? custom.nome + ' — tamanho ' + custom.tam + ', posição ' + custom.pos : 'sem estampa (só a peça)';
+  const msg = 'Olá! Quero pedir um orçamento de estampa personalizada (Loja VR):\n' +
+    '• Peça: ' + (p ? p.name : 'a definir') + '\n• Cor da peça: ' + cor + '\n• Estampa: ' + arte + '\n' +
+    '• Preço do catálogo (peça base): ' + (p ? p.price : '-') + '\n' +
+    (custom.tex ? 'Vou enviar a arte por aqui. ' : '') + 'Pode me passar valor e prazo?';
+  return 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+}
+const estampaEl = document.getElementById('estampa');
+estampaEl.innerHTML = '<h4>🎨 Estampa personalizada</h4><canvas id="prevEstampa" width="220" height="200"></canvas>' +
+  '<button class="up" id="btnUp">📤 Enviar minha arte</button><input type="file" id="fileArte" accept="image/png,image/jpeg" hidden>' +
+  '<div class="lb">Artes de exemplo</div><div class="row" id="exRow"></div>' +
+  '<div class="lb">Tamanho</div><div class="row" id="tamRow"></div>' +
+  '<div class="lb">Posição</div><div class="row" id="posRow"></div>' +
+  '<div class="lb">Cor da peça</div><div class="row" id="corRow"></div>' +
+  '<button id="btnLimpa">Remover arte / cor</button>' +
+  '<button class="wa" id="btnWa">💬 Pedir orçamento</button><div class="hint" id="estHint">A arte fica só no seu navegador (nada é enviado).</div>';
+const q = id => document.getElementById(id);
+ARTES_EXEMPLO.forEach(a => {
+  const b = document.createElement('button'); b.className = 'ex'; b.title = a.nome;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; a.draw(cv.getContext('2d'), 256); b.appendChild(cv);
+  b.addEventListener('click', () => setArt(cv, 'exemplo "' + a.nome + '"')); q('exRow').appendChild(b);
+});
+Object.keys(TAMANHOS).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.k = k; b.addEventListener('click', () => { custom.tam = k; changed(); }); q('tamRow').appendChild(b); });
+['centro', 'peito'].forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.k = k; b.addEventListener('click', () => { custom.pos = k; changed(); }); q('posRow').appendChild(b); });
+Object.keys(CORES_BASE).forEach(k => { const b = document.createElement('button'); b.className = 'sw'; b.title = k; b.dataset.k = k; b.style.background = CORES_BASE[k]; b.addEventListener('click', () => { custom.cor = k; changed(); }); q('corRow').appendChild(b); });
+q('btnUp').addEventListener('click', () => q('fileArte').click());
+q('fileArte').addEventListener('change', e => { loadArtFile(e.target.files[0]); e.target.value = ''; });
+q('btnLimpa').addEventListener('click', () => { custom.cor = null; custom.tex = null; custom.nome = ''; custom.v++; });
+q('btnWa').addEventListener('click', () => { ensureHeld(); window.open(orcamentoURL(), '_blank', 'noopener'); });
+function refreshEstampaUI() {
+  [['tamRow', custom.tam], ['posRow', custom.pos], ['corRow', custom.cor]].forEach(([id, v]) => q(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === v)));
+  drawPreview(q('prevEstampa'));
+  q('estHint').textContent = selected && custom.tex && !DECAL_CFG[selected.tipo] ? 'Estampa aparece em camisetas, blusas, casacos e vestidos (T troca a peça).' : 'A arte fica só no seu navegador (nada é enviado).';
+}
+
 // ---------- Movimento ----------
 const keys = {};
 function inBooth() { return camera.position.x > BOOTH.x0 + 0.05 && camera.position.z < BOOTH.z1 - 0.1; }
@@ -515,6 +664,11 @@ document.getElementById('btnStore').addEventListener('click', () => goTo(HOME_PO
 document.getElementById('btnBooth').addEventListener('click', () => goTo(BOOTH_POS, BOOTH_TGT));
 
 window.addEventListener('keydown', e => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.target && e.target.tagName === 'BUTTON') {
+    if (e.key === ' ' || e.key === 'Enter') e.preventDefault();
+    else e.target.blur();
+  }
   const k = e.key.toLowerCase(); keys[k] = true;
   if (k === 'r') resetScene();
   else if (k === ' ' || k === 'enter') { e.preventDefault(); togglePiece(); }
@@ -544,11 +698,13 @@ const fwd = new THREE.Vector3(), right = new THREE.Vector3(), mv = new THREE.Vec
 let lastFit = '';
 function updateFitting() {
   const inside = inBooth();
-  const key = inside + '|' + (pieceHeld && selected ? selected.id + (selected.tex ? 't' : '') : '-');
+  document.body.classList.toggle('inbooth', inside);
+  document.getElementById('estampa').style.display = inside ? 'block' : 'none';
+  const key = inside + '|' + (pieceHeld && selected ? selected.id + (selected.tex ? 't' : '') : '-') + '|' + custom.v;
   if (key === lastFit) return; lastFit = key;
   const card = document.getElementById('fotoDestaque');
   if (inside && pieceHeld && selected) {
-    dressMannequin(selected); setPanel(selected);
+    dressMannequin(selected); setPanel(selected); if (custom.cor || custom.tex) paintPanel(); refreshEstampaUI();
     fitMsg.innerHTML = '🪞 <b>Provador</b> — vestindo: ' + selected.name + ' (' + selected.price + ')<br><small>T = trocar peça | Espaço = deixar</small>';
     fitMsg.style.display = 'block';
     card.innerHTML = (selected.foto ? '<img src="' + selected.foto + '">' : '<div style="height:120px;border-radius:6px;background:#' + selected.cor.getHexString() + '"></div>') + '<div class="n">' + selected.name + '</div><div class="pr">' + selected.price + '</div>';
