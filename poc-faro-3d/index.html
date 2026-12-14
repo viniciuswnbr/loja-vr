@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PoC Faro 3D — Ghost Mannequin + HDRI + Estampa</title>
+  <style>
+    :root {
+      --bg: #e5e7eb;
+      --panel: rgba(255, 255, 255, 0.88);
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #111827;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    /* Telemetria HUD */
+    #telemetry {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      pointer-events: none;
+      min-width: 185px;
+    }
+    #telemetry .title {
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    #telemetry .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #telemetry .val {
+      font-weight: 600;
+      color: #38bdf8;
+    }
+    /* Câmera rápida */
+    #cam-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+    }
+    .cam-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .cam-btn:hover { background: #ffffff; transform: translateY(-1px); }
+    .cam-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    /* Painel mobile-first */
+    #controls-panel {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 20;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 48vh;
+      overflow-y: auto;
+    }
+    @media (min-width: 768px) {
+      #controls-panel {
+        left: auto;
+        right: 16px;
+        bottom: 64px;
+        width: 310px;
+        max-height: calc(100vh - 130px);
+      }
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(15, 23, 42, 0.15);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .swatch.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent);
+    }
+    input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .upload-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #1e293b; }
+    .btn:hover:not(.btn-primary) { background: #f8fafc; }
+    .slider-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .slider-item label span {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      transition: opacity 0.3s ease;
+    }
+    #loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(15, 23, 42, 0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Posição do VRButton padrão para não colidir no mobile */
+    #VRButton {
+      bottom: 12px !important;
+      left: 12px !important;
+      right: auto !important;
+      z-index: 15 !important;
+    }
+    @media (max-width: 767px) {
+      #VRButton {
+        top: 56px !important;
+        bottom: auto !important;
+        right: 12px !important;
+        left: auto !important;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loading-text">Carregando estúdio HDRI e camiseta 3D…</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div id="telemetry">
+    <div class="title">Telemetria Faro 3D</div>
+    <div class="row"><span>FPS</span><span class="val" id="tel-fps">--</span></div>
+    <div class="row"><span>Carga GLB</span><span class="val" id="tel-glb">-- ms</span></div>
+    <div class="row"><span>Carga HDRI</span><span class="val" id="tel-hdr">-- ms</span></div>
+    <div class="row"><span>Memória est.</span><span class="val" id="tel-mem">-- MB</span></div>
+  </div>
+
+  <div id="cam-bar">
+    <button class="cam-btn active" data-view="front">Frente</button>
+    <button class="cam-btn" data-view="zoom">Zoom Peito</button>
+    <button class="cam-btn" data-view="back">Costas</button>
+  </div>
+
+  <aside id="controls-panel" aria-label="Personalização da Camiseta">
+    <div>
+      <div class="section-label">Cor da Malha</div>
+      <div class="swatches" id="swatches">
+        <button class="swatch active" data-color="#f8fafc" style="background:#f8fafc" title="Branco Off-White"></button>
+        <button class="swatch" data-color="#18181b" style="background:#18181b" title="Preto"></button>
+        <button class="swatch" data-color="#1e3a8a" style="background:#1e3a8a" title="Azul Marinho"></button>
+        <button class="swatch" data-color="#991b1b" style="background:#991b1b" title="Bordô"></button>
+        <button class="swatch" data-color="#166534" style="background:#166534" title="Verde Musgo"></button>
+        <button class="swatch" data-color="#d6d3d1" style="background:#d6d3d1" title="Mescla Cinza"></button>
+        <input type="color" id="color-picker" value="#f8fafc" title="Cor personalizada" />
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Estampa Frontal (PNG)</div>
+      <div class="upload-row">
+        <label class="btn btn-primary" for="logo-upload">Enviar PNG</label>
+        <input type="file" id="logo-upload" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+        <button class="btn" id="btn-default-logo" type="button">Arte Padrão</button>
+      </div>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-item">
+        <label for="slider-scale">Tamanho <span id="val-scale">1.00×</span></label>
+        <input type="range" id="slider-scale" min="0.35" max="1.65" step="0.01" value="1.00" />
+      </div>
+      <div class="slider-item">
+        <label for="slider-x">Posição X <span id="val-x">0.00</span></label>
+        <input type="range" id="slider-x" min="-0.65" max="0.65" step="0.01" value="0.00" />
+      </div>
+      <div class="slider-item">
+        <label for="slider-y">Posição Y <span id="val-y">0.00</span></label>
+        <input type="range" id="slider-y" min="-0.55" max="0.65" step="0.01" value="0.00" />
+      </div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+    import { VRButton } from 'three/addons/webxr/VRButton.js';
+
+    // --- Arte padrão de exemplo (SVG em Data URL para carga imediata sem rede extra) ---
+    const DEFAULT_LOGO_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="100%" stop-color="#1d4ed8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="256" cy="220" r="145" fill="none" stroke="url(#g)" stroke-width="18"/>
+        <polygon points="256,105 335,285 177,285" fill="url(#g)" opacity="0.92"/>
+        <circle cx="256" cy="230" r="32" fill="#f8fafc"/>
+        <text x="256" y="425" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="60" letter-spacing="8" fill="#0f172a">FARO 3D</text>
+        <text x="256" y="468" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="22" letter-spacing="5" fill="#475569">STUDIO EDITION</text>
+      </svg>
+    `.trim();
+    const DEFAULT_LOGO_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_LOGO_SVG);
+
+    // --- Estado atual da estampa ---
+    const state = {
+      corHex: '#f8fafc',
+      urlLogo: DEFAULT_LOGO_URL,
+      escalaLogo: 1.0,
+      posX: 0.0,
+      posY: 0.0
+    };
+
+    // --- Setup Renderer, Cena e Câmera ---
+    const container = document.getElementById('canvas-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.xr.enabled = true;
+    container.appendChild(renderer.domElement);
+    document.body.appendChild(VRButton.createButton(renderer));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#e5e7eb');
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 50);
+    camera.position.set(0, 0.06, 1.85);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.45;
+    controls.maxDistance = 4.0;
+    controls.target.set(0, 0.02, 0);
+    controls.update();
+
+    // Luz auxiliar suave para realçar micro-trama do normalMap em ângulos rasantes
+    const keyLight = new THREE.DirectionalLight('#ffffff', 0.45);
+    keyLight.position.set(1.5, 2.2, 2.0);
+    scene.add(keyLight);
+
+    // --- CanvasTexture 1024x1024 para cor + estampa ---
+    const TEX_SIZE = 1024;
+    const canvas = document.createElement('canvas');
+    canvas.width = TEX_SIZE;
+    canvas.height = TEX_SIZE;
+    const ctx = canvas.getContext('2d');
+
+    const canvasTexture = new THREE.CanvasTexture(canvas);
+    canvasTexture.flipY = false; // Convenção glTF TEXCOORD_0
+    canvasTexture.colorSpace = THREE.SRGBColorSpace;
+    canvasTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    // Padrão sutil de trama de algodão gerado uma vez para compor com multiply
+    const weaveCanvas = document.createElement('canvas');
+    weaveCanvas.width = 64;
+    weaveCanvas.height = 64;
+    const wCtx = weaveCanvas.getContext('2d');
+    wCtx.fillStyle = '#ffffff';
+    wCtx.fillRect(0, 0, 64, 64);
+    wCtx.fillStyle = 'rgba(0, 0, 0, 0.035)';
+    for (let y = 0; y < 64; y += 2) {
+      for (let x = (y % 4 === 0 ? 0 : 1); x < 64; x += 2) {
+        wCtx.fillRect(x, y, 1, 1);
+      }
+    }
+    const weavePattern = ctx.createPattern(weaveCanvas, 'repeat');
+
+    let shirtMaterial = null;
+    let baseMapImage = null; // Preserva material.map base se existir no GLB
+    const logoImageCache = new Map();
+
+    function loadLogoImage(url) {
+      if (logoImageCache.has(url)) {
+        return Promise.resolve(logoImageCache.get(url));
+      }
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          logoImageCache.set(url, img);
+          resolve(img);
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    /**
+     * Atualiza a textura da camiseta mantendo trama base, normalMap, roughnessMap e aoMap.
+     * Ilha UV frontal (camiseta.glb): centro do peito em U=0.257, V=0.295; limites seguros U∈[0.13,0.38], V∈[0.15,0.60].
+     */
+    async function atualizarCamiseta(corHex, urlLogo, escalaLogo = 1.0, posX = 0.0, posY = 0.0) {
+      state.corHex = corHex;
+      state.urlLogo = urlLogo;
+      state.escalaLogo = escalaLogo;
+      state.posX = posX;
+      state.posY = posY;
+
+      // 1. Cor base da malha
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = corHex;
+      ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
+
+      // 2. Preservar textura base do GLB (se houver) + micro-trama via multiply
+      ctx.globalCompositeOperation = 'multiply';
+      if (baseMapImage) {
+        ctx.drawImage(baseMapImage, 0, 0, TEX_SIZE, TEX_SIZE);
+      }
+      if (weavePattern) {
+        ctx.fillStyle = weavePattern;
+        ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
+      }
+
+      // 3. Estampa frontal na ilha UV do peito (sem vazar para mangas ou costas)
+      if (urlLogo) {
+        try {
+          const img = await loadLogoImage(urlLogo);
+          ctx.save();
+          // Recorte estrito na ilha UV frontal do torso
+          ctx.beginPath();
+          ctx.rect(0.13 * TEX_SIZE, 0.15 * TEX_SIZE, 0.25 * TEX_SIZE, 0.45 * TEX_SIZE);
+          ctx.clip();
+
+          // Em cores escuras, source-over garante visibilidade; em cores claras/médias, multiply integra a trama
+          const rgb = new THREE.Color(corHex);
+          const luma = 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b;
+          ctx.globalCompositeOperation = luma > 0.35 ? 'multiply' : 'source-over';
+
+          const baseW = 0.16 * TEX_SIZE * escalaLogo;
+          const aspect = img.naturalHeight && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1;
+          const drawW = baseW;
+          const drawH = baseW * aspect;
+
+          const centerX = (0.257 + posX * 0.08) * TEX_SIZE;
+          const centerY = (0.315 - posY * 0.12) * TEX_SIZE;
+
+          ctx.drawImage(img, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+          ctx.restore();
+        } catch (err) {
+          console.warn('Falha ao carregar logo:', err);
+        }
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      canvasTexture.needsUpdate = true;
+    }
+
+    window.atualizarCamiseta = atualizarCamiseta;
+
+    // --- Carregamento HDRI + GLB ---
+    const telGlb = document.getElementById('tel-glb');
+    const telHdr = document.getElementById('tel-hdr');
+    const telMem = document.getElementById('tel-mem');
+    const telFps = document.getElementById('tel-fps');
+    const overlay = document.getElementById('loading-overlay');
+
+    let hdrBytes = 0;
+    let glbBytes = 0;
+
+    function updateMemoryTelemetry() {
+      // Assets baixados + CanvasTexture 1024x1024 RGBA (~4 MB) + buffers GPU estimados
+      const canvasMB = (TEX_SIZE * TEX_SIZE * 4) / (1024 * 1024);
+      const assetsMB = (hdrBytes + glbBytes) / (1024 * 1024);
+      const totalMB = assetsMB + canvasMB;
+      telMem.textContent = `${totalMB.toFixed(2)} MB`;
+    }
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+
+    const hdrStart = performance.now();
+    new RGBELoader().load('./studio.hdr', (hdrTexture, texData) => {
+      const envRT = pmremGenerator.fromEquirectangular(hdrTexture);
+      scene.environment = envRT.texture;
+      hdrTexture.dispose();
+      pmremGenerator.dispose();
+      const hdrMs = Math.round(performance.now() - hdrStart);
+      telHdr.textContent = `${hdrMs} ms`;
+      hdrBytes = 1615248; // studio_small_09_1k.hdr
+      updateMemoryTelemetry();
+    });
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    const glbStart = performance.now();
+    gltfLoader.load(
+      './camiseta.glb',
+      async (gltf) => {
+        const glbMs = Math.round(performance.now() - glbStart);
+        telGlb.textContent = `${glbMs} ms`;
+        glbBytes = 1048108;
+
+        const model = gltf.scene;
+
+        // Centralizar e escalar o modelo para a câmera
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const targetHeight = 1.05;
+        const scale = targetHeight / Math.max(size.y, 0.001);
+        model.scale.setScalar(scale);
+        model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+
+        model.traverse((child) => {
+          if (child.isMesh && child.material) {
+            const mat = child.material;
+            // Preservar normalMap, roughnessMap e aoMap originais; capturar map base se existir
+            if (mat.map && mat.map.image) {
+              baseMapImage = mat.map.image;
+            }
+            mat.color.set('#ffffff');
+            mat.map = canvasTexture;
+            if (mat.aoMap) {
+              mat.aoMapIntensity = 1.0;
+            }
+            mat.needsUpdate = true;
+            shirtMaterial = mat;
+          }
+        });
+
+        scene.add(model);
+        await atualizarCamiseta(state.corHex, state.urlLogo, state.escalaLogo, state.posX, state.posY);
+        updateMemoryTelemetry();
+        overlay.classList.add('hidden');
+      },
+      undefined,
+      (err) => {
+        document.getElementById('loading-text').textContent = 'Erro ao carregar camiseta.glb';
+        console.error(err);
+      }
+    );
+
+    // --- UI Bindings ---
+    const swatches = document.querySelectorAll('.swatch');
+    const colorPicker = document.getElementById('color-picker');
+
+    function setColor(hex) {
+      colorPicker.value = hex;
+      swatches.forEach((s) => s.classList.toggle('active', s.dataset.color.toLowerCase() === hex.toLowerCase()));
+      atualizarCamiseta(hex, state.urlLogo, state.escalaLogo, state.posX, state.posY);
+    }
+
+    swatches.forEach((btn) => btn.addEventListener('click', () => setColor(btn.dataset.color)));
+    colorPicker.addEventListener('input', (e) => setColor(e.target.value));
+
+    document.getElementById('logo-upload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      atualizarCamiseta(state.corHex, url, state.escalaLogo, state.posX, state.posY);
+    });
+
+    document.getElementById('btn-default-logo').addEventListener('click', () => {
+      atualizarCamiseta(state.corHex, DEFAULT_LOGO_URL, state.escalaLogo, state.posX, state.posY);
+    });
+
+    const sliderScale = document.getElementById('slider-scale');
+    const sliderX = document.getElementById('slider-x');
+    const sliderY = document.getElementById('slider-y');
+
+    function onSliderChange() {
+      const s = parseFloat(sliderScale.value);
+      const x = parseFloat(sliderX.value);
+      const y = parseFloat(sliderY.value);
+      document.getElementById('val-scale').textContent = `${s.toFixed(2)}×`;
+      document.getElementById('val-x').textContent = x.toFixed(2);
+      document.getElementById('val-y').textContent = y.toFixed(2);
+      atualizarCamiseta(state.corHex, state.urlLogo, s, x, y);
+    }
+
+    sliderScale.addEventListener('input', onSliderChange);
+    sliderX.addEventListener('input', onSliderChange);
+    sliderY.addEventListener('input', onSliderChange);
+
+    // Presets de câmera
+    const camPresets = {
+      front: { pos: [0, 0.06, 1.85], target: [0, 0.02, 0] },
+      zoom:  { pos: [0, 0.08, 0.78], target: [0, 0.08, 0] },
+      back:  { pos: [0, 0.06, -1.85], target: [0, 0.02, 0] }
+    };
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = camPresets[btn.dataset.view];
+        camera.position.set(...p.pos);
+        controls.target.set(...p.target);
+        controls.update();
+      });
+    });
+
+    // --- Loop de render + FPS ---
+    let frames = 0;
+    let lastFpsTime = performance.now();
+
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      const now = performance.now();
+      if (now - lastFpsTime >= 500) {
+        const fps = Math.round((frames * 1000) / (now - lastFpsTime));
+        telFps.textContent = `${fps}`;
+        frames = 0;
+        lastFpsTime = now;
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
