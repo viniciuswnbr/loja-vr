@@ -2,16 +2,20 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Loja VR WebXR Control4</title>
+<!-- Correção tela-preta (fix-imports-vrbutton): imports 404 abortavam o modulo Three.js antes do render; ver preview/ -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;background:#0a0a0f;font-family:'Segoe UI',Tahoma,sans-serif}
+body{overflow:hidden;background:#14161f;font-family:'Segoe UI',Tahoma,sans-serif}
+canvas{display:block}
+#VRButton{z-index:101;pointer-events:auto}
+#loadError{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(180,30,30,0.95);color:#fff;padding:20px 28px;border-radius:10px;font-size:16px;text-align:center;max-width:80%;pointer-events:auto}
 .ui-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100}
 #vrButton{position:absolute;bottom:30px;right:30px;padding:14px 28px;background:linear-gradient(135°,#00d4aa,#008f68);color:white;border:none;border-radius:6px;font-size:16px;font-weight:600;cursor:pointer;transition:transform .2s;pointer-events:auto}
 #vrButton:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,212,170,0.4)}
 #desktopMode{position:absolute;top:30px;right:30px;background:rgba(255,100,100,0.9);color:white;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:bold;pointer-events:auto}
 #sceneInfo{position:absolute;top:30px;left:30px;color:#e0e0e0;font-size:14px;pointer-events:auto}
 #instructions{position:absolute;bottom:100px;left:30px;color:#aaa;font-size:12px;line-height:1.6;max-width:300px}
-#heldPiece{position:fixed;width:80px;height:80px;pointer-events:none;z-index:200;border:3px solid #ffd700;border-radius:8px;background:rgba(255,255,255,0.9);display:none;align-items:center;justify-content:center;color:#000;font-weight:bold;font-size:12px}
+#heldPiece{position:fixed;top:86px;right:30px;width:150px;min-height:64px;padding:8px;pointer-events:none;z-index:200;border:3px solid #ffd700;border-radius:8px;background:rgba(255,255,255,0.92);display:none;align-items:center;justify-content:center;text-align:center;color:#000;font-weight:bold;font-size:12px;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -19,42 +23,54 @@ body{overflow:hidden;background:#0a0a0f;font-family:'Segoe UI',Tahoma,sans-serif
 <div id="sceneInfo"><span><strong>Modo:</strong> <span id="modeIndicator" class="mode-desktop">Desktop</span></span><span id="vrStatus">WebXR: Desabilitado</span></div>
 <div id="vrButton">Entrar em VR</div>
 <div id="desktopMode">Modo Teste (Teclado/Mouse)</div>
-<div id="instructions">WASD - Mover<br>Mouse - Olhar/Cursor<br>Clique - Pegar/Deixar peça<br>R - Resetar cena</div>
+<div id="instructions">WASD / Setas - Mover<br>Mouse - Arrastar: girar | Scroll: zoom<br>Clique numa arara ou na lista - Pegar peça<br>Espaço/Enter - Pegar/Deixar | R - Resetar cena</div>
 <div id="heldPiece">PEÇA</div>
+<div id="loadError">⚠️ Erro ao carregar a cena 3D (Three.js/CDN). Verifique sua conexão, recarregue a página (F5) e veja detalhes no console (F12).</div>
 </div>
+<script>
+window.__lojaVrTimer = setTimeout(function () {
+  if (!window.__lojaVrReady) { var d = document.getElementById('loadError'); if (d) d.style.display = 'block'; }
+}, 10000);
+</script>
 
 <script type="importmap">
-{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module","three/controls/OrbitControls":"https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js","three/examples/jsm/controls/VRButton":"https://unpkg.com/three@0.160.0/examples/jsm/controls/VRButton.js","three/examples/jsm/renderers/WebGLXRRenderer":"https://unpkg.com/three@0.160.0/examples/jsm/renderers/WebGLXRRenderer.js"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/controls/OrbitControls';
-import { VRButton } from 'three/examples/jsm/controls/VRButton';
-import { WebGLXRRenderer } from 'three/examples/jsm/renderers/WebGLXRRenderer';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
 // Scene setup
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0a0f);
+scene.background = new THREE.Color(0x14161f);
 
-// Renderer (WebGLXRRenderer works as WebGL too when XR is not requested)
-const renderer = new WebGLXRRenderer({ antialias: true });
+// Renderer (THREE.WebGLRenderer ja traz WebXR embutido no r160; WebGLXRRenderer nao existe como modulo separado)
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(window.devicePixelRatio);
-document.body.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.xr.enabled = true; // habilita modo VR no Quest; no desktop renderiza normalmente
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+// Cena pronta: cancela o aviso de erro de carregamento (CDN/módulo)
+window.__lojaVrReady = true;
+clearTimeout(window.__lojaVrTimer);
 
 // Camera
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 1.6, 3);
+camera.position.set(0, 1.7, 5.2);
+camera.lookAt(0, 1.0, 0); // mira as araras/peças (duas fileiras ~z=-1.6)
 
 // Controls (OrbitControls for desktop mode; in VR the controller input is used)
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.maxPolarAngle = Math.PI / 2.1;
+controls.target.set(0, 1.0, 0); // ponto de mira = centro das araras
+controls.minDistance = 1.5;
+controls.maxDistance = 12;
 
-// VR button
-renderer.xr.isPresenting = false;
-document.body.appendChild(VRButton.createButton(renderer));
+// VR button oficial do three.js (Quest); no desktop vira "VR NOT SUPPORTED" e nao bloqueia a cena
+try { document.body.appendChild(VRButton.createButton(renderer)); } catch (e) { console.warn('VRButton falhou (ok no desktop):', e); }
 
 // State
 let isVR = false;
@@ -119,9 +135,10 @@ let selectedArara = null;
 // Cria um "arara" simples na cena (uma caixa colorida representando a peça)
 function createAraraVisual(a) {
   const geo = new THREE.BoxGeometry(1, 1, 1);
-  const mat = new THREE.MeshStandardMaterial({ color: 0x444455, emissive: 0x000000 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x8a93b8, emissive: 0x000000, roughness: 0.6, metalness: 0.1 });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set((aratas.length % 4) * 2 - 3, 1, 0);
+  // Duas fileiras visíveis da câmera (0,1.7,5.2): frente z=-0.6, trás z=-2.6
+  mesh.position.set((aratas.length % 4) * 2 - 3, 1.1, Math.floor(aratas.length / 4) === 0 ? -0.6 : -2.6);
   mesh.userData.araraData = a;
   mesh.userData.selected = false;
   scene.add(mesh);
@@ -132,7 +149,7 @@ function createAraraVisual(a) {
 // Lista de araras no DOM (clique para selecionar)
 function createAraraList() {
   const div = document.createElement('div');
-  div.style.cssText = 'position:absolute;top:0;left:0;z-index:110;background:rgba(0,0,0,0.7);padding:10px;max-height:100%;overflow:auto;color:#fff;font-size:14px;';
+  div.style.cssText = 'position:absolute;top:64px;left:0;z-index:110;background:rgba(0,0,0,0.55);padding:10px;max-height:calc(100% - 64px);overflow:auto;color:#fff;font-size:14px;border-radius:0 8px 8px 0;';
   div.innerHTML = '<h3>Araras</h3>';
   for (const a of ararasData) {
     const btn = document.createElement('div');
@@ -228,14 +245,16 @@ renderer.domElement.addEventListener('pointerdown', e => {
 ararasData.forEach(a => createAraraVisual(a));
 
 // Luz ambiente simples (manifesto leve para PC aquecer menos)
-const ambient = new THREE.AmbientLight(0x666666, 1.2);
+const ambient = new THREE.AmbientLight(0xffffff, 1.1);
 scene.add(ambient);
-const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
 dirLight.position.set(5, 10, 7);
 scene.add(dirLight);
+const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x2a2d3a, 0.7);
+scene.add(hemi);
 
 // Chão (grade para referência de escala)
-const grid = new THREE.GridHelper(20, 20, 0x333333, 0x333333);
+const grid = new THREE.GridHelper(20, 20, 0x7a8299, 0x3d4356);
 grid.position.y = 0;
 scene.add(grid);
 
@@ -250,14 +269,16 @@ function animate() {
   const dt = clock.getDelta();
   if (!renderer.xr.isPresenting) {
     vel.set(0, 0, 0);
-    if (keys['w'] || keys['arrowup']) vel.x += 3 * dt;
-    if (keys['s'] || keys['arrowdown']) vel.x -= 3 * dt;
-    if (keys['a'] || keys['arrowleft']) vel.z += 3 * dt;
-    if (keys['d'] || keys['arrowright']) vel.z -= 3 * dt;
+    // WASD relativo à câmera: W avança (-Z na mira atual), D anda para a direita
+    if (keys['w'] || keys['arrowup']) vel.z -= 3 * dt;
+    if (keys['s'] || keys['arrowdown']) vel.z += 3 * dt;
+    if (keys['a'] || keys['arrowleft']) vel.x -= 3 * dt;
+    if (keys['d'] || keys['arrowright']) vel.x += 3 * dt;
     if (vel.lengthSq() > 0) camera.position.add(vel);
   }
   controls.update();
   renderer.render(scene, camera);
+  if (!window.__lojaVrFirstFrame) { window.__lojaVrFirstFrame = true; console.log('[loja-vr] cena renderizando (primeiro frame OK)'); }
 }
 animate();
 
