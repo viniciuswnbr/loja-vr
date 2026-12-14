@@ -1,30 +1,41 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Loja VR WebXR Control4</title>
-<!-- Correção tela-preta (fix-imports-vrbutton): imports 404 abortavam o modulo Three.js antes do render; ver preview/ -->
+<!-- Etapa 2: ambiente de loja + araras metalicas + provador com espelho. Three.js r160 via jsDelivr (importmap). -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;background:#14161f;font-family:'Segoe UI',Tahoma,sans-serif}
+body{overflow:hidden;background:#dfe6ee;font-family:'Segoe UI',Tahoma,sans-serif}
 canvas{display:block}
 #VRButton{z-index:101;pointer-events:auto}
 #loadError{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(180,30,30,0.95);color:#fff;padding:20px 28px;border-radius:10px;font-size:16px;text-align:center;max-width:80%;pointer-events:auto}
 .ui-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100}
-#vrButton{position:absolute;bottom:30px;right:30px;padding:14px 28px;background:linear-gradient(135°,#00d4aa,#008f68);color:white;border:none;border-radius:6px;font-size:16px;font-weight:600;cursor:pointer;transition:transform .2s;pointer-events:auto}
+#vrButton{position:absolute;bottom:30px;right:30px;padding:12px 24px;background:linear-gradient(135deg,#00d4aa,#008f68);color:white;border:none;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s;pointer-events:auto}
 #vrButton:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,212,170,0.4)}
-#desktopMode{position:absolute;top:30px;right:30px;background:rgba(255,100,100,0.9);color:white;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:bold;pointer-events:auto}
-#sceneInfo{position:absolute;top:30px;left:30px;color:#e0e0e0;font-size:14px;pointer-events:auto}
-#instructions{position:absolute;bottom:100px;left:30px;color:#aaa;font-size:12px;line-height:1.6;max-width:300px}
-#heldPiece{position:fixed;top:86px;right:30px;width:150px;min-height:64px;padding:8px;pointer-events:none;z-index:200;border:3px solid #ffd700;border-radius:8px;background:rgba(255,255,255,0.92);display:none;align-items:center;justify-content:center;text-align:center;color:#000;font-weight:bold;font-size:12px;white-space:pre-line}
+#desktopMode{position:absolute;top:14px;right:14px;background:rgba(20,22,31,0.78);color:#fff;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold}
+#sceneInfo{position:absolute;top:14px;left:14px;color:#fff;font-size:13px;background:rgba(20,22,31,0.72);padding:6px 12px;border-radius:6px}
+#sceneInfo span+span{margin-left:12px}
+#instructions{position:absolute;bottom:14px;left:14px;color:#fff;font-size:11px;line-height:1.5;max-width:270px;background:rgba(20,22,31,0.65);padding:6px 10px;border-radius:6px}
+#heldPiece{position:fixed;top:52px;right:14px;width:150px;min-height:56px;padding:8px;pointer-events:none;z-index:200;border:3px solid #ffd700;border-radius:8px;background:rgba(255,255,255,0.94);display:none;align-items:center;justify-content:center;text-align:center;color:#000;font-weight:bold;font-size:12px;white-space:pre-line}
+#navBtns{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+#navBtns button{padding:7px 14px;border:0;border-radius:6px;background:rgba(20,22,31,0.82);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+#navBtns button:hover{background:#008f68}
+#fitMsg{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);display:none;background:rgba(20,22,31,0.82);color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;text-align:center}
+#araraList{position:absolute;top:56px;left:14px;z-index:110;background:rgba(20,22,31,0.68);padding:6px;color:#fff;font-size:12px;border-radius:8px;pointer-events:auto}
+#araraList h3{font-size:12px;padding:2px 8px 4px;opacity:.8}
+#araraList div.it{padding:4px 8px;cursor:pointer;border-radius:4px}
+#araraList div.it:hover,#araraList div.sel{background:rgba(0,212,170,.55)}
 </style>
 </head>
 <body>
 <div class="ui-overlay">
 <div id="sceneInfo"><span><strong>Modo:</strong> <span id="modeIndicator" class="mode-desktop">Desktop</span></span><span id="vrStatus">WebXR: Desabilitado</span></div>
+<div id="navBtns"><button id="btnStore">🏬 Loja</button><button id="btnBooth">🚪 Provador</button></div>
 <div id="vrButton">Entrar em VR</div>
 <div id="desktopMode">Modo Teste (Teclado/Mouse)</div>
-<div id="instructions">WASD / Setas - Mover<br>Mouse - Arrastar: girar | Scroll: zoom<br>Clique numa arara ou na lista - Pegar peça<br>Espaço/Enter - Pegar/Deixar | R - Resetar cena</div>
+<div id="instructions">WASD / Setas - Mover | Mouse - girar | Scroll - zoom<br>Clique numa arara ou na lista - Pegar peça<br>Espaço/Enter - Pegar/Deixar | T - Trocar peça (no provador) | R - Resetar</div>
 <div id="heldPiece">PEÇA</div>
+<div id="fitMsg"></div>
 <div id="loadError">⚠️ Erro ao carregar a cena 3D (Three.js/CDN). Verifique sua conexão, recarregue a página (F5) e veja detalhes no console (F12).</div>
 </div>
 <script>
@@ -41,261 +52,453 @@ window.__lojaVrTimer = setTimeout(function () {
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
-// Scene setup
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x14161f);
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// Renderer (THREE.WebGLRenderer ja traz WebXR embutido no r160; WebGLXRRenderer nao existe como modulo separado)
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe6ee);
+
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.xr.enabled = true; // habilita modo VR no Quest; no desktop renderiza normalmente
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.xr.enabled = true;
 document.body.insertBefore(renderer.domElement, document.body.firstChild);
-// Cena pronta: cancela o aviso de erro de carregamento (CDN/módulo)
-window.__lojaVrReady = true;
-clearTimeout(window.__lojaVrTimer);
 
-// Camera
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 1.7, 5.2);
-camera.lookAt(0, 1.0, 0); // mira as araras/peças (duas fileiras ~z=-1.6)
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 100);
+const HOME_POS = new THREE.Vector3(0, 1.7, 4.6), HOME_TGT = new THREE.Vector3(0, 1.1, -2);
+const BOOTH_POS = new THREE.Vector3(6.4, 1.65, -3.9), BOOTH_TGT = new THREE.Vector3(6.4, 1.2, -6.5);
+camera.position.copy(HOME_POS);
+scene.add(camera);
 
-// Controls (OrbitControls for desktop mode; in VR the controller input is used)
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.maxPolarAngle = Math.PI / 2.1;
-controls.target.set(0, 1.0, 0); // ponto de mira = centro das araras
+controls.maxPolarAngle = Math.PI / 1.9;
+controls.target.copy(HOME_TGT);
 controls.minDistance = 1.5;
 controls.maxDistance = 12;
+controls.update();
 
-// VR button oficial do three.js (Quest); no desktop vira "VR NOT SUPPORTED" e nao bloqueia a cena
 try { document.body.appendChild(VRButton.createButton(renderer)); } catch (e) { console.warn('VRButton falhou (ok no desktop):', e); }
 
-// State
-let isVR = false;
-let modeIndicator = document.getElementById('modeIndicator');
-let vrStatus = document.getElementById('vrStatus');
-let vrButton = document.getElementById('vrButton');
-let heldPiece = null;
-let isDragging = false;
-
-// Mode switching
-function setMode(vr) {
-  if (vr) {
-    modeIndicator.className = 'mode-vr';
-    vrStatus.textContent = 'WebXR: Ativo';
-    vrButton.textContent = 'Sair de VR';
-    controls.enabled = false;
-  } else {
-    modeIndicator.className = 'mode-desktop';
-    vrStatus.textContent = 'WebXR: Desabilitado';
-    vrButton.textContent = 'Entrar em VR';
-    controls.enabled = true;
-  }
+// ---------- Texturas (canvas, sem arquivos externos) ----------
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
-function toggleVR() {
-  if (isVR) {
-    if (renderer.xr.getSession) {
-      renderer.xr.getSession().end();
-    }
-    isVR = false;
-    setMode(false);
-  } else {
-    const req = renderer.xr.requestSession('immersive-vr');
-    if (req && typeof req.catch === 'function') {
-      req.then(session => {
-        renderer.xr.setSession(session);
-        isVR = true;
-        setMode(true);
-      }).catch(() => {
-        // WebXR not available -> stay in desktop mode (modo sem óculos)
-        setMode(false);
-      });
-    }
-  }
+// ---------- Ambiente da loja ----------
+const ROOM = { x: 8, z: 7, h: 3.4 };
+const floorTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#e9e4da'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#dcd6c9'; g.fillRect(0, 0, w / 2, h / 2); g.fillRect(w / 2, h / 2, w / 2, h / 2);
+  g.strokeStyle = '#b9b2a2'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+  g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+}, [8, 7]);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.45, metalness: 0.05 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xf6f1e8, roughness: 0.95 });
+function wall(w, h, x, y, z, ry, mat) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat || wallMat);
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
+}
+wall(ROOM.x * 2, ROOM.h, 0, ROOM.h / 2, -ROOM.z, 0);
+wall(ROOM.x * 2, ROOM.h, 0, ROOM.h / 2, ROOM.z, Math.PI);
+wall(ROOM.z * 2, ROOM.h, -ROOM.x, ROOM.h / 2, 0, Math.PI / 2);
+wall(ROOM.z * 2, ROOM.h, ROOM.x, ROOM.h / 2, 0, -Math.PI / 2);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }));
+ceil.rotation.x = Math.PI / 2; ceil.position.y = ROOM.h; scene.add(ceil);
+
+// rodapé
+const baseMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b0, roughness: 0.6 });
+[[0, -ROOM.z + 0.03, ROOM.x * 2, 0.06], [0, ROOM.z - 0.03, ROOM.x * 2, 0.06]].forEach(([x, z, w, d]) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.14, d), baseMat); b.position.set(x, 0.07, z); scene.add(b);
+});
+[-ROOM.x + 0.03, ROOM.x - 0.03].forEach(x => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, ROOM.z * 2), baseMat); b.position.set(x, 0.07, 0); scene.add(b);
+});
+
+// luminárias no teto
+const lampMat = new THREE.MeshBasicMaterial({ color: 0xfffbe8 });
+for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz++) {
+  const l = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 0.55), lampMat);
+  l.position.set(ix * 5, ROOM.h - 0.03, iz * 4.2 - 1); scene.add(l);
 }
 
-vrButton.addEventListener('click', toggleVR);
-// Araras (racks) com roupas e preços (dados simples, manifesto leve)
-const ararasData = [
-  { id: 'camisa', name: 'Camisa Social', price: 'R$ 199,90' },
-  { id: 'jeans', name: 'Jeans Clássico', price: 'R$ 299,90' },
-  { id: 'vestido', name: 'Vestido Floral', price: 'R$ 349,90' },
-  { id: 'casaco', name: 'Casaco Inverno', price: 'R$ 429,90' },
-  { id: 'short', name: 'Short Verão', price: 'R$ 129,90' },
-  { id: 'blusa', name: 'Blusa de Tricô', price: 'R$ 169,90' },
-  { id: 'tenis', name: 'Tênis Esportivo', price: 'R$ 389,90' }
-];
+// letreiro "Loja VR Control4" na parede do fundo
+const signTex = canvasTex(1024, 256, (g, w, h) => {
+  g.fillStyle = '#14233b'; roundRect(g, 6, 6, w - 12, h - 12, 28); g.fill();
+  g.strokeStyle = '#00d4aa'; g.lineWidth = 8; roundRect(g, 14, 14, w - 28, h - 28, 22); g.stroke();
+  g.fillStyle = '#ffffff'; g.font = 'bold 118px Segoe UI, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w1 = g.measureText('Loja VR ').width, w2 = g.measureText('Control4').width, x0 = (w - w1 - w2) / 2; g.textAlign = 'left'; g.fillText('Loja VR ', x0, h / 2 + 4);
+  g.fillStyle = '#00d4aa'; g.fillText('Control4', x0 + w1, h / 2 + 4);
+});
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4), new THREE.MeshBasicMaterial({ map: signTex }));
+sign.position.set(-0.6, 2.55, -ROOM.z + 0.03); scene.add(sign);
 
-const aratas = []; // objetos de arara na cena (para interação 3D)
-let selectedArara = null;
-
-// Cria um "arara" simples na cena (uma caixa colorida representando a peça)
-function createAraraVisual(a) {
-  const geo = new THREE.BoxGeometry(1, 1, 1);
-  const mat = new THREE.MeshStandardMaterial({ color: 0x8a93b8, emissive: 0x000000, roughness: 0.6, metalness: 0.1 });
-  const mesh = new THREE.Mesh(geo, mat);
-  // Duas fileiras visíveis da câmera (0,1.7,5.2): frente z=-0.6, trás z=-2.6
-  mesh.position.set((aratas.length % 4) * 2 - 3, 1.1, Math.floor(aratas.length / 4) === 0 ? -0.6 : -2.6);
-  mesh.userData.araraData = a;
-  mesh.userData.selected = false;
-  scene.add(mesh);
-  aratas.push(mesh);
-  return mesh;
-}
-
-// Lista de araras no DOM (clique para selecionar)
-function createAraraList() {
-  const div = document.createElement('div');
-  div.style.cssText = 'position:absolute;top:64px;left:0;z-index:110;background:rgba(0,0,0,0.55);padding:10px;max-height:calc(100% - 64px);overflow:auto;color:#fff;font-size:14px;border-radius:0 8px 8px 0;';
-  div.innerHTML = '<h3>Araras</h3>';
-  for (const a of ararasData) {
-    const btn = document.createElement('div');
-    btn.style.cssText = 'padding:6px 10px;cursor:pointer;border-radius:4px;';
-    btn.textContent = a.name + ' — ' + a.price;
-    btn.addEventListener('click', () => selectArara(a));
-    div.appendChild(btn);
-  }
-  document.body.appendChild(div);
-}
-
-createAraraList();
-
-function clearSelection() {
-  aratas.forEach(m => {
-    m.userData.selected = false;
-    if (m.userData.selected !== undefined) {
-      m.material.emissive.setHex(0x000000);
-      m.scale.set(1, 1, 1);
-    }
+// pôsteres nas paredes laterais
+function poster(text, sub, color, z) {
+  const t = canvasTex(256, 384, (g, w, h) => {
+    g.fillStyle = color; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center';
+    g.font = 'bold 44px Segoe UI, Arial'; g.fillText(text, w / 2, 150);
+    g.font = 'bold 84px Segoe UI, Arial'; g.fillText(sub, w / 2, 260);
+    g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeRect(14, 14, w - 28, h - 28);
   });
-  const hp = document.getElementById('heldPiece');
-  hp.style.display = 'none';
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.65), new THREE.MeshBasicMaterial({ map: t }));
+  m.position.set(-ROOM.x + 0.02, 1.9, z); m.rotation.y = Math.PI / 2; scene.add(m);
+}
+poster('NOVA', '-30%', '#d6336c', -2.5);
+poster('VERÃO', 'SALE', '#f59f00', 1.5);
+
+// ---------- Luz ----------
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc8ba, 0.7));
+const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.9); dirLight.position.set(3, 8, 6); scene.add(dirLight);
+const boothLight = new THREE.PointLight(0xfff0dc, 8, 7, 1.6); boothLight.position.set(6.4, 3, -5); scene.add(boothLight);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// ---------- Araras ----------
+const ararasData = [
+  { id: 'camisa', name: 'Camisa Social', price: 'R$ 199,90', cols: [0x3d7be0, 0xf2f2f2, 0x1e9e8a] },
+  { id: 'jeans', name: 'Jeans Clássico', price: 'R$ 299,90', cols: [0x2f4e8f, 0x4b6fb8, 0x1d2f5c] },
+  { id: 'vestido', name: 'Vestido Floral', price: 'R$ 349,90', cols: [0xe0407a, 0xf2a900, 0x7b4fd0] },
+  { id: 'casaco', name: 'Casaco Inverno', price: 'R$ 429,90', cols: [0xc0392b, 0x2d3a4a, 0xb8742c] },
+  { id: 'short', name: 'Short Verão', price: 'R$ 129,90', cols: [0xf2a900, 0x2fb36d, 0xe0407a] },
+  { id: 'blusa', name: 'Blusa de Tricô', price: 'R$ 169,90', cols: [0x9b59b6, 0xff8a65, 0xf5e6a8] },
+  { id: 'tenis', name: 'Tênis Esportivo', price: 'R$ 389,90', cols: [0xe74c3c, 0x2c98f0, 0x27ae60] }
+];
+const TAG_Y = { camisa: -0.42, jeans: -0.45, vestido: -0.55, casaco: -0.55, short: -0.18, blusa: -0.35, tenis: -0.58 };
+const GARMENT_ATTACH = { camisa: 1.45, blusa: 1.45, casaco: 1.5, vestido: 1.45, jeans: 1.0, short: 0.92, tenis: 0.55 };
+
+const metalMat = new THREE.MeshStandardMaterial({ color: 0xdfe3ea, roughness: 0.22, metalness: 1, envMap: envTex, envMapIntensity: 1.1 });
+const stdGeo = {
+  leg: new THREE.CylinderGeometry(0.022, 0.022, 1.75, 10), rail: new THREE.CylinderGeometry(0.02, 0.02, 1.9, 10),
+  foot: new THREE.BoxGeometry(0.06, 0.04, 0.8), hook: new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6),
+  bar: new THREE.BoxGeometry(0.44, 0.014, 0.014)
+};
+const tagTexCache = {};
+function tagTexture(a) {
+  if (tagTexCache[a.id]) return tagTexCache[a.id];
+  return tagTexCache[a.id] = canvasTex(256, 128, (g, w, h) => {
+    g.fillStyle = '#fffdf5'; roundRect(g, 3, 3, w - 6, h - 6, 14); g.fill();
+    g.strokeStyle = '#c92a2a'; g.lineWidth = 5; g.stroke();
+    g.fillStyle = '#222'; g.textAlign = 'center'; g.font = 'bold 28px Segoe UI, Arial'; g.fillText(a.name, w / 2, 40);
+    g.fillStyle = '#c92a2a'; g.font = 'bold 46px Segoe UI, Arial'; g.fillText(a.price, w / 2, 94);
+  });
+}
+
+function makeGarment(type, color, hang) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x20242e, roughness: 0.8 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.7 });
+  const mats = [mat];
+  const add = (geo, m, x, y, z, rz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (rz) o.rotation.z = rz; g.add(o); return o; };
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  switch (type) {
+    case 'camisa':
+      add(B(0.5, 0.62, 0.07), mat, 0, -0.34, 0); add(B(0.12, 0.34, 0.06), mat, -0.31, -0.2, 0, 0.35); add(B(0.12, 0.34, 0.06), mat, 0.31, -0.2, 0, -0.35);
+      add(B(0.22, 0.05, 0.075), white, 0, -0.03, 0.005); add(B(0.03, 0.6, 0.075), white, 0, -0.34, 0.01); break;
+    case 'blusa':
+      add(B(0.46, 0.5, 0.07), mat, 0, -0.3, 0); add(B(0.12, 0.2, 0.06), mat, -0.28, -0.12, 0, 0.5); add(B(0.12, 0.2, 0.06), mat, 0.28, -0.12, 0, -0.5);
+      add(B(0.2, 0.04, 0.075), dark, 0, -0.03, 0.005); break;
+    case 'casaco':
+      add(B(0.58, 0.85, 0.1), mat, 0, -0.45, 0); add(B(0.15, 0.62, 0.09), mat, -0.38, -0.38, 0, 0.12); add(B(0.15, 0.62, 0.09), mat, 0.38, -0.38, 0, -0.12);
+      add(B(0.32, 0.08, 0.11), dark, 0, -0.04, 0.005); add(B(0.03, 0.8, 0.11), dark, 0, -0.45, 0.01); break;
+    case 'vestido': {
+      const body = add(new THREE.CylinderGeometry(0.16, 0.33, 0.95, 20), mat, 0, -0.5, 0); body.scale.z = 0.3;
+      add(B(0.34, 0.05, 0.12), dark, 0, -0.26, 0); add(B(0.03, 0.14, 0.03), mat, -0.1, -0.02, 0); add(B(0.03, 0.14, 0.03), mat, 0.1, -0.02, 0); break; }
+    case 'jeans':
+      add(B(0.44, 0.07, 0.075), dark, 0, -0.04, 0); add(B(0.2, 0.85, 0.07), mat, -0.115, -0.5, 0); add(B(0.2, 0.85, 0.07), mat, 0.115, -0.5, 0);
+      add(B(0.08, 0.08, 0.075), white, 0.14, -0.14, 0.003); break;
+    case 'short':
+      add(B(0.44, 0.07, 0.075), dark, 0, -0.04, 0); add(B(0.21, 0.34, 0.07), mat, -0.115, -0.22, 0); add(B(0.21, 0.34, 0.07), mat, 0.115, -0.22, 0); break;
+    case 'tenis': {
+      const sole = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+      [-0.19, 0.19].forEach(x => {
+        add(B(0.14, 0.06, 0.32), sole, x, -0.36, 0.0); add(B(0.12, 0.1, 0.2), mat, x, -0.28, 0.04); add(B(0.1, 0.11, 0.1), mat, x, -0.25, -0.1);
+        if (hang) add(new THREE.CylinderGeometry(0.004, 0.004, 0.3, 5), dark, x, -0.12, 0);
+      }); break; }
+  }
+  g.userData.mats = mats;
+  return g;
+}
+
+const aratas = []; // grupos de arara (1 por peça), usados no raycast
+function createArara(a, x, z) {
+  const grp = new THREE.Group();
+  grp.position.set(x, 0, z);
+  grp.userData.araraData = a;
+  grp.userData.mats = [];
+  // estrutura metálica
+  [-0.95, 0.95].forEach(lx => {
+    const leg = new THREE.Mesh(stdGeo.leg, metalMat); leg.position.set(lx, 0.875, 0); grp.add(leg);
+    const foot = new THREE.Mesh(stdGeo.foot, metalMat); foot.position.set(lx, 0.02, 0); grp.add(foot);
+  });
+  const rail = new THREE.Mesh(stdGeo.rail, metalMat); rail.rotation.z = Math.PI / 2; rail.position.set(0, 1.7, 0); grp.add(rail);
+  // peças penduradas (3 variações de cor) + cabides + etiquetas
+  a.cols.forEach((col, i) => {
+    const gx = (i - 1) * 0.6;
+    const hanger = new THREE.Group(); hanger.position.set(gx, 1.7, 0);
+    if (a.id !== 'tenis') {
+      const hook = new THREE.Mesh(stdGeo.hook, metalMat); hook.position.y = -0.0; hanger.add(hook);
+      const bar = new THREE.Mesh(stdGeo.bar, metalMat); bar.position.y = -0.07; hanger.add(bar);
+    }
+    const gm = makeGarment(a.id, col, true);
+    gm.position.y = a.id === 'tenis' ? -0.02 : -0.08;
+    if (a.id === 'tenis') gm.position.y = 0.02;
+    hanger.add(gm);
+    gm.userData.mats.forEach(m => grp.userData.mats.push(m));
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ map: tagTexture(a), side: THREE.DoubleSide }));
+    tag.position.set(0.1, (TAG_Y[a.id] || -0.4) - 0.08, 0.085); tag.rotation.z = -0.08; hanger.add(tag);
+    grp.add(hanger);
+  });
+  // marcador de seleção no chão
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.1), new THREE.MeshBasicMaterial({ color: 0x00d4aa, transparent: true, opacity: 0.4 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; ring.visible = false; grp.add(ring);
+  grp.userData.ring = ring;
+  scene.add(grp);
+  aratas.push(grp);
+  return grp;
+}
+const ROW1 = [-4.5, -1.5, 1.5, 4.5], ROW2 = [-3, 0, 3];
+ararasData.forEach((a, i) => i < 4 ? createArara(a, ROW1[i], -1.2) : createArara(a, ROW2[i - 4], -4.6));
+
+// ---------- Provador ----------
+const BOOTH = { x0: 4.8, x1: ROOM.x, z0: -ROOM.z, z1: -3.5 };
+const boothWallMat = new THREE.MeshStandardMaterial({ color: 0xe8dff3, roughness: 0.9 });
+{
+  const side = new THREE.Mesh(new THREE.BoxGeometry(0.1, ROOM.h, BOOTH.z1 - BOOTH.z0), boothWallMat);
+  side.position.set(BOOTH.x0, ROOM.h / 2, (BOOTH.z0 + BOOTH.z1) / 2); scene.add(side);
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.4), new THREE.MeshStandardMaterial({ color: 0x8a6bb8, roughness: 1 }));
+  rug.rotation.x = -Math.PI / 2; rug.position.set(6.4, 0.015, -5.2); scene.add(rug);
+  // cortina (duas folhas com pregas) e varão
+  const curTex = canvasTex(256, 256, (g, w, h) => {
+    for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#7b4fa8' : '#9266c2'; g.fillRect(i * w / 16, 0, w / 16, h); }
+  });
+  const curMat = new THREE.MeshStandardMaterial({ map: curTex, roughness: 0.95, side: THREE.DoubleSide });
+  const mk = (x0, x1) => { const c = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 2.9), curMat); c.position.set((x0 + x1) / 2, 1.5, BOOTH.z1); scene.add(c); };
+  mk(BOOTH.x0, 5.85); mk(6.95, BOOTH.x1);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, BOOTH.x1 - BOOTH.x0, 8), metalMat);
+  rod.rotation.z = Math.PI / 2; rod.position.set((BOOTH.x0 + BOOTH.x1) / 2, 3.0, BOOTH.z1); scene.add(rod);
+  // placa PROVADOR
+  const pt = canvasTex(512, 128, (g, w, h) => {
+    g.fillStyle = '#7b4fa8'; roundRect(g, 4, 4, w - 8, h - 8, 18); g.fill();
+    g.fillStyle = '#fff'; g.font = 'bold 70px Segoe UI, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PROVADOR', w / 2, h / 2 + 4);
+  });
+  const ps = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: pt }));
+  ps.position.set(6.4, 3.18, BOOTH.z1 + 0.03); scene.add(ps);
+  // espelho (Reflector real) + moldura
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.6 }));
+  frame.position.set(6.4, 1.55, -ROOM.z + 0.04); scene.add(frame);
+  try {
+    const mirror = new Reflector(new THREE.PlaneGeometry(1.8, 2.4), { textureWidth: 512, textureHeight: 640, color: 0xd5dde6, clipBias: 0.003 });
+    mirror.position.set(6.4, 1.55, -ROOM.z + 0.08); scene.add(mirror);
+  } catch (e) {
+    console.warn('Reflector indisponivel, espelho simples:', e);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.4), new THREE.MeshStandardMaterial({ color: 0xcfe3ee, metalness: 1, roughness: 0.05, envMap: envTex }));
+    m.position.set(6.4, 1.55, -ROOM.z + 0.08); scene.add(m);
+  }
+}
+// manequim (avatar básico) olhando para o espelho
+const mannequin = new THREE.Group();
+{
+  const skin = new THREE.MeshStandardMaterial({ color: 0xe2d2bb, roughness: 0.7 });
+  const part = (geo, x, y, z) => { const m = new THREE.Mesh(geo, skin); m.position.set(x, y, z); mannequin.add(m); return m; };
+  part(new THREE.CylinderGeometry(0.28, 0.3, 0.04, 20), 0, 0.02, 0);
+  part(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), 0, 0.28, 0);
+  part(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 12), -0.1, 0.5, 0); part(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 12), 0.1, 0.5, 0);
+  part(new THREE.CylinderGeometry(0.2, 0.16, 0.6, 16), 0, 1.0, 0);
+  part(new THREE.SphereGeometry(0.11, 16, 12), 0, 1.45, 0);
+  part(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 8), 0, 1.33, 0);
+  mannequin.position.set(6.4, 0, -5.9); mannequin.rotation.y = Math.PI; // de frente para o espelho
+  scene.add(mannequin);
+}
+let mannequinDress = null;
+function dressMannequin(a) {
+  if (mannequinDress) { mannequin.remove(mannequinDress); mannequinDress = null; }
+  if (!a) return;
+  mannequinDress = makeGarment(a.id, a.cols[0], false);
+  mannequinDress.position.y = GARMENT_ATTACH[a.id] || 1.4;
+  mannequinDress.scale.setScalar(a.id === 'tenis' ? 1.0 : 0.85);
+  if (a.id === 'tenis') mannequinDress.position.y = 0.38;
+  mannequin.add(mannequinDress);
+}
+
+// peça na mão (primeira pessoa, ligada à câmera)
+const hand = new THREE.Group(); hand.position.set(0.5, -0.42, -1.0); hand.rotation.y = -0.35; hand.visible = false; camera.add(hand);
+let handGarment = null;
+function setHand(a) {
+  if (handGarment) { hand.remove(handGarment); handGarment = null; }
+  hand.visible = !!a;
+  if (a) { handGarment = makeGarment(a.id, a.cols[0], false); handGarment.scale.setScalar(0.38); hand.add(handGarment); }
+}
+
+// ---------- Estado / UI ----------
+let isVR = false;
+const modeIndicator = document.getElementById('modeIndicator');
+const vrStatus = document.getElementById('vrStatus');
+const vrButton = document.getElementById('vrButton');
+const fitMsg = document.getElementById('fitMsg');
+let selectedArara = null, pieceHeld = false;
+
+function setMode(vr) {
+  modeIndicator.className = vr ? 'mode-vr' : 'mode-desktop';
+  modeIndicator.textContent = vr ? 'VR' : 'Desktop';
+  vrStatus.textContent = vr ? 'WebXR: Ativo' : 'WebXR: Desabilitado';
+  vrButton.textContent = vr ? 'Sair de VR' : 'Entrar em VR';
+  controls.enabled = !vr;
+}
+function toggleVR() {
+  if (isVR) { const s = renderer.xr.getSession && renderer.xr.getSession(); if (s) s.end(); return; }
+  if (!navigator.xr) { vrStatus.textContent = 'WebXR indisponível neste navegador (modo desktop)'; return; }
+  navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] })
+    .then(session => renderer.xr.setSession(session))
+    .catch(() => { vrStatus.textContent = 'VR indisponível (sem óculos) — modo desktop'; setMode(false); });
+}
+vrButton.addEventListener('click', toggleVR);
+renderer.xr.addEventListener('sessionstart', () => { isVR = true; setMode(true); });
+renderer.xr.addEventListener('sessionend', () => { isVR = false; setMode(false); });
+
+// lista de peças
+const listEl = document.createElement('div'); listEl.id = 'araraList'; listEl.innerHTML = '<h3>Peças</h3>';
+const listItems = {};
+for (const a of ararasData) {
+  const d = document.createElement('div'); d.className = 'it'; d.textContent = a.name + ' — ' + a.price;
+  d.addEventListener('click', () => selectArara(a)); listEl.appendChild(d); listItems[a.id] = d;
+}
+document.body.appendChild(listEl);
+
+function groupOf(a) { return aratas.find(g => g.userData.araraData === a); }
+function clearSelection() {
+  aratas.forEach(g => { g.userData.mats.forEach(m => { m.emissive.setHex(0x000000); }); g.userData.ring.visible = false; });
+  Object.values(listItems).forEach(d => d.classList.remove('sel'));
   selectedArara = null;
 }
-
+function refreshHeld() {
+  const hp = document.getElementById('heldPiece');
+  if (!selectedArara) { hp.style.display = 'none'; return; }
+  hp.textContent = (pieceHeld ? '[PEÇA NA MÃO]\n' : '') + selectedArara.name + '\n' + selectedArara.price;
+  hp.style.display = 'block';
+  setHand(pieceHeld ? selectedArara : null);
+}
 function selectArara(a) {
   clearSelection();
   selectedArara = a;
-  // visual: marca a arara escolhida e mostra nome/preço na peça
-  const m = aratas.find(x => x.userData.araraData === a);
-  if (m) {
-    m.userData.selected = true;
-    m.material.emissive.setHex(0x00d4aa);
-    m.scale.set(1.15, 1.15, 1.15);
-  }
-  const hp = document.getElementById('heldPiece');
-  hp.textContent = a.name + '\n' + a.price;
-  hp.style.display = 'block';
+  const g = groupOf(a);
+  if (g) { g.userData.mats.forEach(m => m.emissive.setHex(0x0a5a4a)); g.userData.ring.visible = true; }
+  listItems[a.id].classList.add('sel');
+  refreshHeld();
 }
-
-// ---- Pegar / deixar peça ----
-// Seleciona uma arara; pressionar "Pegar peça" alterna entre segurar e soltar.
-let pieceHeld = false;
 function togglePiece() {
   if (!selectedArara) return;
   pieceHeld = !pieceHeld;
-  const m = aratas.find(x => x.userData.araraData === selectedArara);
-  if (m) {
-    if (pieceHeld) {
-      // Peça "na mão": destaca e levanta
-      m.scale.set(1.3, 1.3, 1.3);
-      m.position.y = 1.5;
-    } else {
-      // Deixa a peça de volta na arara
-      m.scale.set(1.15, 1.15, 1.15);
-      m.position.y = 1;
-    }
-  }
-  const hp = document.getElementById('heldPiece');
-  hp.textContent = pieceHeld
-    ? '[PEÇA NA MÃO]\n' + selectedArara.name + '\n' + selectedArara.price
-    : selectedArara.name + '\n' + selectedArara.price;
+  refreshHeld();
 }
-function resetScene() {
-  clearSelection();
-  pieceHeld = false;
+function resetScene() { clearSelection(); pieceHeld = false; refreshHeld(); }
+function nextPiece() {
+  const i = selectedArara ? ararasData.indexOf(selectedArara) : -1;
+  selectArara(ararasData[(i + 1) % ararasData.length]); pieceHeld = true; refreshHeld();
 }
 
-// ---- Controles de desktop (modo sem óculos) ----
-document.addEventListener('keydown', e => {
-  if (e.key === 'r' || e.key === 'R') resetScene();
-  if (e.key === ' ' || e.key === 'Enter') togglePiece();
-});
-
-// Clique em arara na cena (raycast) — desktop
-renderer.domElement.addEventListener('pointerdown', e => {
-  if (renderer.xr.isPresenting) return;
-  const raycaster = new THREE.Raycaster();
-  const mouse = new THREE.Vector2();
-  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-  raycaster.setFromCamera(mouse, camera);
-  const hits = raycaster.intersectObjects(aratas);
-  if (hits.length > 0) {
-    const m = hits[0].object;
-    selectArara(m.userData.araraData);
-    togglePiece(); // clique = pegar
-  }
-});
-
-// Visuais das araras (ligam DOM <-> cena)
-ararasData.forEach(a => createAraraVisual(a));
-
-// Luz ambiente simples (manifesto leve para PC aquecer menos)
-const ambient = new THREE.AmbientLight(0xffffff, 1.1);
-scene.add(ambient);
-const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
-dirLight.position.set(5, 10, 7);
-scene.add(dirLight);
-const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x2a2d3a, 0.7);
-scene.add(hemi);
-
-// Chão (grade para referência de escala)
-const grid = new THREE.GridHelper(20, 20, 0x7a8299, 0x3d4356);
-grid.position.y = 0;
-scene.add(grid);
-
-// ---- Loop de renderização ----
-const clock = new THREE.Clock();
-const vel = new THREE.Vector3();
+// ---------- Movimento ----------
 const keys = {};
-window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+function inBooth() { return camera.position.x > BOOTH.x0 + 0.05 && camera.position.z < BOOTH.z1 - 0.1; }
+function blocked(p) {
+  if (p.x < -ROOM.x + 0.5 || p.x > ROOM.x - 0.5 || p.z > ROOM.z - 0.5 || p.z < -ROOM.z + 0.5) return true;
+  if (p.x > BOOTH.x0 - 0.25 && p.z < BOOTH.z1 + 0.25 && p.z > BOOTH.z1 - 0.3 && !(p.x > 5.9 && p.x < 6.9)) return true; // cortina
+  if (p.x > BOOTH.x0 - 0.25 && p.x < BOOTH.x0 + 0.25 && p.z < BOOTH.z1) return true; // parede lateral do provador
+  return false;
+}
+function goTo(pos, tgt) { camera.position.copy(pos); controls.target.copy(tgt); controls.update(); }
+document.getElementById('btnStore').addEventListener('click', () => goTo(HOME_POS, HOME_TGT));
+document.getElementById('btnBooth').addEventListener('click', () => goTo(BOOTH_POS, BOOTH_TGT));
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if (k === 'r') resetScene();
+  else if (k === ' ' || k === 'enter') { e.preventDefault(); togglePiece(); }
+  else if (k === 't') nextPiece();
+});
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+// clique em peça na cena (raycast; ignora arrastos de câmera)
+let downXY = null;
+renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downXY || renderer.xr.isPresenting) return;
+  if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5) return;
+  const mouse = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  const ray = new THREE.Raycaster(); ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(aratas, true);
+  if (!hits.length) return;
+  let o = hits[0].object; while (o && !o.userData.araraData) o = o.parent;
+  if (!o) return;
+  const a = o.userData.araraData;
+  if (selectedArara === a) togglePiece(); else { selectArara(a); pieceHeld = true; refreshHeld(); }
+});
+
+// ---------- Loop ----------
+const clock = new THREE.Clock();
+const fwd = new THREE.Vector3(), right = new THREE.Vector3(), mv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+let lastFit = '';
+function updateFitting() {
+  const inside = inBooth();
+  const key = inside + '|' + (pieceHeld && selectedArara ? selectedArara.id : '-');
+  if (key === lastFit) return; lastFit = key;
+  if (inside && pieceHeld && selectedArara) {
+    dressMannequin(selectedArara);
+    fitMsg.innerHTML = '🪞 <b>Provador</b> — vestindo: ' + selectedArara.name + ' (' + selectedArara.price + ')<br><small>T = trocar peça | Espaço = deixar</small>';
+    fitMsg.style.display = 'block';
+  } else if (inside) {
+    dressMannequin(null);
+    fitMsg.innerHTML = '🪞 <b>Provador</b> — pegue uma peça (clique numa arara/lista) ou pressione T para provar';
+    fitMsg.style.display = 'block';
+  } else { dressMannequin(null); fitMsg.style.display = 'none'; }
+}
 function animate() {
   requestAnimationFrame(animate);
-  const dt = clock.getDelta();
+  const dt = Math.min(clock.getDelta(), 0.1);
   if (!renderer.xr.isPresenting) {
-    vel.set(0, 0, 0);
-    // WASD relativo à câmera: W avança (-Z na mira atual), D anda para a direita
-    if (keys['w'] || keys['arrowup']) vel.z -= 3 * dt;
-    if (keys['s'] || keys['arrowdown']) vel.z += 3 * dt;
-    if (keys['a'] || keys['arrowleft']) vel.x -= 3 * dt;
-    if (keys['d'] || keys['arrowright']) vel.x += 3 * dt;
-    if (vel.lengthSq() > 0) camera.position.add(vel);
+    camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); right.crossVectors(fwd, up);
+    mv.set(0, 0, 0);
+    if (keys['w'] || keys['arrowup']) mv.add(fwd);
+    if (keys['s'] || keys['arrowdown']) mv.sub(fwd);
+    if (keys['d'] || keys['arrowright']) mv.add(right);
+    if (keys['a'] || keys['arrowleft']) mv.sub(right);
+    if (mv.lengthSq() > 0) {
+      mv.normalize().multiplyScalar(3 * dt);
+      const tryP = camera.position.clone();
+      for (const ax of ['x', 'z']) {
+        const p = tryP.clone(); p[ax] += mv[ax];
+        if (!blocked(p)) { camera.position[ax] += mv[ax]; controls.target[ax] += mv[ax]; tryP[ax] += mv[ax]; }
+      }
+    }
   }
   controls.update();
+  updateFitting();
+  hand.visible = !!handGarment && !inBooth();
   renderer.render(scene, camera);
   if (!window.__lojaVrFirstFrame) { window.__lojaVrFirstFrame = true; console.log('[loja-vr] cena renderizando (primeiro frame OK)'); }
 }
+window.__lojaVrReady = true; clearTimeout(window.__lojaVrTimer);
 animate();
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-// Sessões XR (atualiza UI ao entrar/sair de VR)
-renderer.xr.addEventListener('sessionstart', () => {
-  isVR = true;
-  setMode(true);
-});
-renderer.xr.addEventListener('sessionend', () => {
-  isVR = false;
-  setMode(false);
 });
 </script>
 </body>
