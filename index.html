@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Loja VR WebXR Control4</title>
-<!-- Etapa 2: ambiente de loja + araras metalicas + provador com espelho. Three.js r160 via jsDelivr (importmap). -->
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><link rel="icon" href="data:,"><title>Loja VR WebXR Control4</title>
+<!-- Etapa 5: corpos humanos GLB CC0 no provador (fallback manequim). Etapas anteriores: loja/araras/espelho, catalogo+foto, estampa. Three.js r160 via jsDelivr (importmap). -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{overflow:hidden;background:#dfe6ee;font-family:'Segoe UI',Tahoma,sans-serif}
@@ -24,6 +24,7 @@ canvas{display:block}
 #fotoDestaque{position:absolute;left:14px;bottom:70px;width:210px;display:none;background:rgba(255,255,255,.96);border:3px solid #7b4fa8;border-radius:10px;padding:8px;text-align:center;color:#222;font-weight:600;font-size:13px;z-index:120}
 #fotoDestaque img{width:100%;border-radius:6px;display:block;margin-bottom:6px}
 #fotoDestaque .pr{color:#c92a2a;font-size:16px;font-weight:800}
+#bodyStatus{position:absolute;top:52px;right:14px;color:#fff;font-size:11px;background:rgba(20,22,31,0.7);padding:5px 10px;border-radius:6px;display:none}
 #heldPiece img{max-height:150px;object-fit:cover}
 #araraList{position:absolute;top:56px;left:14px;z-index:110;background:rgba(20,22,31,0.68);padding:6px;color:#fff;font-size:12px;border-radius:8px;pointer-events:auto}
 #araraList h3{font-size:12px;padding:2px 8px 4px;opacity:.8}
@@ -53,7 +54,8 @@ body.inbooth #heldPiece{display:none !important}
 <div id="navBtns"><button id="btnStore">🏬 Loja</button><button id="btnBooth">🚪 Provador</button></div>
 <div id="vrButton">Entrar em VR</div>
 <div id="desktopMode">Modo Teste (Teclado/Mouse)</div>
-<div id="instructions">WASD / Setas - Mover | Mouse - girar | Scroll - zoom<br>Clique numa arara ou na lista - Pegar peça<br>Espaço/Enter - Pegar/Deixar | T - Trocar peça (no provador) | R - Resetar</div>
+<div id="bodyStatus">Corpo 3D: carregando…</div>
+<div id="instructions">WASD / Setas - Mover | Mouse - girar | Scroll - zoom<br>Clique numa arara ou na lista - Pegar peça<br>Espaço/Enter - Pegar/Deixar | T - Trocar peça (provador) | R - Resetar<br>No provador: M/F/V corpo Homem/Mulher/Vestido</div>
 <div id="heldPiece">PEÇA</div>
 <div id="fitMsg"></div>
 <div id="fotoDestaque"></div>
@@ -76,6 +78,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneGLB } from 'three/addons/utils/SkeletonUtils.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdfe6ee);
@@ -213,7 +217,7 @@ try {
 const produtos = (catalogo.produtos || []).map((p, i) => {
   const o = {
     id: p.id || ('p' + i), name: p.nome || 'Produto', price: fmtPreco(p.preco), categoria: p.categoria || 'Geral',
-    tipo: guessTipo(p), foto: p.foto || '', cor: new THREE.Color(p.cor || '#888888'), tex: null, aspect: 0.75, listeners: [], pieces: [], arara: null
+    tipo: guessTipo(p), foto: p.foto || '', cor: new THREE.Color(p.cor || '#888888'), tex: null, aspect: 0.75, listeners: [], pieces: [], arara: null, modelo3d: p.modelo3d || ''
   };
   return o;
 });
@@ -400,8 +404,11 @@ const boothWallMat = new THREE.MeshStandardMaterial({ color: 0xe8dff3, roughness
     m.position.set(6.4, 1.55, -ROOM.z + 0.08); scene.add(m);
   }
 }
-// manequim (avatar básico) olhando para o espelho
-const mannequin = new THREE.Group();
+// ---------- Corpo humano 3D no provador (Etapa 5) ----------
+// Corpos GLB gratuitos CC0 (ver MODELOS-3D.md). O manequim de cilindro abaixo e so o FALLBACK:
+// se o GLB nao carregar (ou o produto nao tiver modelo3d), o provador volta ao visual anterior.
+const MANNEQUIN_POS = new THREE.Vector3(5.95, 0, -5.45);
+const mannequin = new THREE.Group(); // fallback cilindro (etapas 2-4)
 {
   const skin = new THREE.MeshStandardMaterial({ color: 0xe2d2bb, roughness: 0.7 });
   const part = (geo, x, y, z) => { const m = new THREE.Mesh(geo, skin); m.position.set(x, y, z); mannequin.add(m); return m; };
@@ -411,29 +418,159 @@ const mannequin = new THREE.Group();
   part(new THREE.CylinderGeometry(0.2, 0.16, 0.6, 16), 0, 1.0, 0);
   part(new THREE.SphereGeometry(0.11, 16, 12), 0, 1.45, 0);
   part(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 8), 0, 1.33, 0);
-  // rosto na frente local (+Z): olhos, nariz e boca p/ ler "de frente" (antes era esfera/cilindro simetrico)
   const darkM = new THREE.MeshStandardMaterial({ color: 0x2b2118, roughness: 0.6 });
   [-0.045, 0.045].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), darkM); e.position.set(x, 1.48, 0.098); mannequin.add(e); });
   part(new THREE.SphereGeometry(0.018, 8, 8), 0, 1.44, 0.112);
   const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.008, 0.012), darkM); mouth.position.set(0, 1.4, 0.098); mannequin.add(mouth);
-  mannequin.position.set(5.95, 0, -5.45); mannequin.rotation.y = Math.PI; // de frente p/ o espelho (frente local +Z -> -Z): rosto/peito/decal legiveis no reflexo
+  mannequin.position.copy(MANNEQUIN_POS); mannequin.rotation.y = Math.PI; // de frente p/ o espelho (frente local +Z -> -Z)
+  mannequin.visible = false; // ligado so se o GLB falhar (updateFitting decide)
   scene.add(mannequin);
 }
+const bodyHost = new THREE.Group(); bodyHost.position.copy(MANNEQUIN_POS); bodyHost.rotation.y = Math.PI; scene.add(bodyHost);
+const GLB_CORPOS = ['modelos/corpo-homem.glb', 'modelos/corpo-mulher.glb', 'modelos/corpo-vestido.glb'];
+const gltfLoader = new GLTFLoader();
+const corposGLB = {}; // url -> {scene, animations}
+let corpoAtual = null, corpoAtualUrl = '', corpoManual = '', corpoDecal = null;
+let lastFit = ''; // invalidado ao carregar GLB / trocar corpo (declarado aqui: usado acima no preload)
+const bodyStatusEl = document.getElementById('bodyStatus');
+function setBodyStatus(txt) { if (bodyStatusEl) { bodyStatusEl.textContent = txt; bodyStatusEl.style.display = txt ? 'block' : 'none'; } }
+function freezePose(gltf) { // congela um frame da animacao em pe (Idle preferencial); sem animacao, usa a pose estatica do arquivo
+  const clips = gltf.animations || [];
+  const clip = clips.find(a => /idle|standing/i.test(a.name)) || clips[0] || null;
+  if (!clip) return;
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const action = mixer.clipAction(clip); action.enabled = true; action.play(); action.paused = true;
+  action.time = /idle/i.test(clip.name) ? Math.min(0.6, clip.duration * 0.15) : 0;
+  mixer.update(0);
+  mixer.uncacheClip(clip); mixer.stopAllAction();
+}
+function skinnedPointsHost(root) { // vertices posados (skinning CPU) ja no espaco do bodyHost (caixa do host, sem rotacao PI/posicao)
+  root.updateMatrixWorld(true);
+  const invHost = bodyHost.matrixWorld.clone().invert();
+  const pts = [], v = new THREE.Vector3(), bv = new THREE.Vector3(), tv = new THREE.Vector3();
+  root.traverse(o => {
+    if (!o.isSkinnedMesh || !o.skeleton || !o.geometry.attributes.position) return;
+    o.skeleton.update();
+    const pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+    if (!si || !sw) return;
+    const bones = o.skeleton.boneMatrices; // r160: Float32Array, 16 floats por junta (boneInverses/boneMatrices)
+    const bm = new THREE.Matrix4();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.bindMatrix);
+      tv.set(0, 0, 0);
+      for (let k = 0; k < 4; k++) {
+        const w = sw.getComponent(i, k); if (!w) continue;
+        const j = si.getComponent(i, k);
+        bm.fromArray(bones, j * 16);
+        bv.copy(v).applyMatrix4(bm); tv.addScaledVector(bv, w);
+      }
+      tv.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld).applyMatrix4(invHost);
+      pts.push(tv.x, tv.y, tv.z);
+    }
+  });
+  return pts;
+}
+function boxFromPts(pts) {
+  const box = new THREE.Box3(); const p = new THREE.Vector3();
+  for (let i = 0; i < pts.length; i += 3) { p.set(pts[i], pts[i + 1], pts[i + 2]); box.expandByPoint(p); }
+  return box;
+}
+function maxZInBand(pts, y0, y1) {
+  let m = -Infinity;
+  for (let i = 0; i < pts.length; i += 3) if (pts[i + 1] >= y0 && pts[i + 1] <= y1 && pts[i + 2] > m) m = pts[i + 2];
+  return isFinite(m) ? m : 0.16;
+}
+function disposeClone(obj) { obj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); }
+function recolorBody(root, p) { // cor do produto (custom.cor tem prioridade) nos materiais da roupa do corpo; pele/cabelo intocados
+  if (!p) return;
+  const cor = custom.cor ? new THREE.Color(CORES_BASE[custom.cor]) : p.cor;
+  const ehBaixo = ['jeans', 'short'].includes(p.tipo);
+  const alvo = p.tipo === 'vestido' ? /dress/i : ehBaixo ? /pants/i : /shirt/i; // so a peca do tipo muda de cor (calca/shirt restantes ficam como no modelo)
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const nome = String((o.material && o.material.name) || '');
+    if (/skin|hair|eyes|socks|shoes/i.test(nome)) return;
+    if (nome && !alvo.test(nome)) return;
+    if (o.material && o.material.color) o.material.color.copy(cor);
+    if (ehBaixo) o.material.side = THREE.DoubleSide;
+  });
+}
+function resolveBodyUrl(p) {
+  if (corpoManual) return corpoManual;
+  if (p && p.modelo3d) return p.modelo3d;
+  if (!p) return '';
+  if (p.tipo === 'vestido') return 'modelos/corpo-vestido.glb';
+  if (['camisa', 'camiseta'].includes(p.tipo)) return 'modelos/corpo-homem.glb';
+  return 'modelos/corpo-mulher.glb';
+}
+function shortName(url) { return url.includes('homem') ? 'Homem' : url.includes('vestido') ? 'Vestido' : 'Mulher'; }
 const custom = { cor: null, tex: null, aspect: 1, nome: '', tam: 'media', pos: 'peito', v: 0 };
 let mannequinDress = null;
-function dressMannequin(p) {
-  if (mannequinDress) { mannequin.remove(mannequinDress); mannequinDress = null; }
+function clearBody() { // remove corpo GLB atual do host (clones sao descartados; o master fica em corposGLB)
+  if (corpoDecal) { bodyHost.remove(corpoDecal); disposeClone(corpoDecal); corpoDecal = null; }
+  if (corpoAtual) { bodyHost.remove(corpoAtual); disposeClone(corpoAtual); corpoAtual = null; corpoAtualUrl = ''; }
+}
+function clearFallbackDress() { if (mannequinDress) { mannequin.remove(mannequinDress); mannequinDress = null; } }
+function dressFallback(p) { // caminho etapas 2-4: manequim cilindro + peca plana/colorida + decal
+  clearBody(); clearFallbackDress();
+  mannequin.visible = true; bodyHost.visible = false;
   if (!p) return;
   const usaCustom = !!(custom.cor || custom.tex);
   mannequinDress = usaCustom ? customGarment(p) : createPiece(p, false, false);
   mannequinDress.position.y = GARMENT_ATTACH[p.tipo] || 1.4;
-  mannequinDress.scale.setScalar(p.tipo === 'tenis' ? 1.0 : 1.0);
   if (p.tipo === 'tenis') mannequinDress.position.y = 0.38;
-  if (usaCustom && DECAL_CFG[p.tipo]) mannequinDress.position.z = 0.17; // à frente do torso, visível no espelho
+  if (usaCustom && DECAL_CFG[p.tipo]) mannequinDress.position.z = 0.17;
   else if (p.tex && !usaCustom) mannequinDress.position.z = 0.17;
   addDecal(mannequinDress, p);
   mannequin.add(mannequinDress);
 }
+function dressMannequin(p) { // etapa 5: corpo GLB vestindo a peca; qualquer falha -> fallback cilindro
+  try { clearFallbackDress(); } catch (e) { /* nunca derrubar o loop por limpeza */ }
+  if (!p) { clearBody(); mannequin.visible = false; bodyHost.visible = false; return; }
+  const url = resolveBodyUrl(p);
+  const master = corposGLB[url];
+  if (!url || !master || !master.scene) { dressFallback(p); setBodyStatus('Corpo 3D indisponível — manequim reserva'); return; }
+  try {
+    clearBody();
+    const clone = cloneGLB(master.scene);
+    clone.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    // reparenteia bones do clone p/ o host (SkeletonUtils ja rebind; mixer novo por clone p/ nao tocar no master)
+    const wrap = new THREE.Group(); wrap.add(clone); bodyHost.add(wrap);
+    const pts = skinnedPointsHost(wrap); // caixa posada real no espaco do host
+    const box = boxFromPts(pts);
+    if (pts.length < 30 || box.isEmpty() || !isFinite(box.min.y)) throw new Error('corpo sem vertices posados');
+    const h = box.max.y - box.min.y; if (!(h > 0.01)) throw new Error('altura invalida');
+    const s = 1.70 / h, c = box.getCenter(new THREE.Vector3());
+    wrap.scale.setScalar(s); wrap.position.set(-c.x * s + (c.x - c.x) * 0, -box.min.y * s, -c.z * s);
+    wrap.updateMatrixWorld(true);
+    const ptsN = skinnedPointsHost(wrap); // recalcula posado apos normalizar (p/ o decal)
+    recolorBody(wrap, p);
+    // decal de estampa sobre o peito do corpo (so tipos superiores; jeans/short nao tem decal nem no fallback)
+    if (custom.tex && DECAL_CFG[p.tipo]) {
+      const centro = custom.pos === 'peito' ? 1.30 : 1.15;
+      const zMedido = maxZInBand(ptsN.length ? ptsN : pts, centro - 0.22, centro + 0.22);
+      const decal = new THREE.Group(); decal.position.set(0, centro, zMedido + 0.015); // filho do host: coords ja normalizadas (wrap tem escala/offset proprios)
+      const [dw, dh] = decalSize();
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh), new THREE.MeshStandardMaterial({ map: custom.tex, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false, side: THREE.DoubleSide }));
+      m.renderOrder = 3; decal.add(m); bodyHost.add(decal); corpoDecal = decal;
+    }
+    corpoAtual = wrap; corpoAtualUrl = url;
+    mannequin.visible = false; bodyHost.visible = true;
+    setBodyStatus('Corpo 3D: ' + shortName(url) + ' — ' + p.name);
+  } catch (e) {
+    console.warn('[loja-vr] corpo 3D falhou, usando manequim reserva:', e);
+    dressFallback(p); setBodyStatus('Corpo 3D indisponível — manequim reserva');
+  }
+}
+// preload dos 3 corpos (nao bloqueia a loja; falha de um nao impede os outros nem o fallback)
+GLB_CORPOS.forEach(url => {
+  gltfLoader.load(url, gltf => {
+    freezePose(gltf);
+    corposGLB[url] = gltf;
+    console.log('[loja-vr] corpo 3D carregado:', url);
+    lastFit = ''; // forca updateFitting a revesteir com o corpo assim que disponivel
+  }, undefined, err => console.warn('[loja-vr] GLB nao carregou (fallback manequim):', url, err && err.message));
+});
 
 // painel de destaque no provador: foto real da peça escolhida
 const panelFrame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.9, 1.5), new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.6 }));
@@ -679,6 +816,10 @@ window.addEventListener('keydown', e => {
   if (k === 'r') resetScene();
   else if (k === ' ' || k === 'enter') { e.preventDefault(); togglePiece(); }
   else if (k === 't') nextPiece();
+  else if (k === 'm' || k === 'f' || k === 'v') { // troca o corpo no provador (etapa 5); fora dele so avisa
+    const u = k === 'm' ? 'modelos/corpo-homem.glb' : k === 'f' ? 'modelos/corpo-mulher.glb' : 'modelos/corpo-vestido.glb';
+    if (inBooth()) { corpoManual = u; lastFit = ''; setBodyStatus('Corpo 3D: ' + shortName(u)); }
+  }
 });
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
@@ -701,7 +842,6 @@ renderer.domElement.addEventListener('pointerup', e => {
 // ---------- Loop ----------
 const clock = new THREE.Clock();
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), mv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-let lastFit = '';
 function updateFitting() {
   const inside = inBooth();
   document.body.classList.toggle('inbooth', inside);
@@ -753,6 +893,13 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+// gancho de inspecao/teste (console e automacao): nao afeta a loja
+window.__lojaVr = { scene, camera, renderer, produtos,
+  get selected() { return selected; }, get pieceHeld() { return pieceHeld; },
+  get corpoAtualUrl() { return corpoAtualUrl; }, get corpoManual() { return corpoManual; },
+  corpos: corposGLB, selectArara, togglePiece, nextPiece, goTo, dressMannequin,
+  setBody(u) { corpoManual = u || ''; lastFit = ''; } };
 </script>
 </body>
 </html>

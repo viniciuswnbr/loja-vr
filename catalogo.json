@@ -2,15 +2,15 @@
   "loja": "Loja VR Control4",
   "whatsapp": "5512988600746",
   "produtos": [
-    { "id": "camiseta-azul", "nome": "Camiseta Azul Básica", "preco": 79.9, "categoria": "Camisetas", "tipo": "camisa", "foto": "produtos/camiseta-azul.jpg", "cor": "#3d7be0" },
-    { "id": "camisa-branca", "nome": "Camisa Social Branca", "preco": 199.9, "categoria": "Camisetas", "tipo": "camisa", "foto": "", "cor": "#f2f2f2" },
-    { "id": "jeans-escuro", "nome": "Jeans Escuro Slim", "preco": 299.9, "categoria": "Jeans", "tipo": "jeans", "foto": "produtos/jeans-escuro.jpg", "cor": "#2f4e8f" },
-    { "id": "jeans-claro", "nome": "Jeans Clássico Claro", "preco": 279.9, "categoria": "Jeans", "tipo": "jeans", "foto": "", "cor": "#4b6fb8" },
-    { "id": "vestido-floral", "nome": "Vestido Floral", "preco": 349.9, "categoria": "Vestidos", "tipo": "vestido", "foto": "produtos/vestido-floral.jpg", "cor": "#e0407a" },
-    { "id": "vestido-roxo", "nome": "Vestido Liso Roxo", "preco": 259.9, "categoria": "Vestidos", "tipo": "vestido", "foto": "", "cor": "#7b4fd0" },
-    { "id": "casaco-inverno", "nome": "Casaco Inverno", "preco": 429.9, "categoria": "Casacos", "tipo": "casaco", "foto": "", "cor": "#c0392b" },
-    { "id": "short-verao", "nome": "Short Verão", "preco": 129.9, "categoria": "Shorts", "tipo": "short", "foto": "", "cor": "#f2a900" },
-    { "id": "blusa-trico", "nome": "Blusa de Tricô", "preco": 169.9, "categoria": "Blusas", "tipo": "blusa", "foto": "", "cor": "#9b59b6" },
-    { "id": "tenis-esportivo", "nome": "Tênis Esportivo", "preco": 389.9, "categoria": "Calçados", "tipo": "tenis", "foto": "", "cor": "#e74c3c" }
+    { "id": "camiseta-azul", "nome": "Camiseta Azul Básica", "preco": 79.9, "categoria": "Camisetas", "tipo": "camisa", "foto": "produtos/camiseta-azul.jpg", "cor": "#3d7be0", "modelo3d": "modelos/corpo-mulher.glb" },
+    { "id": "camisa-branca", "nome": "Camisa Social Branca", "preco": 199.9, "categoria": "Camisetas", "tipo": "camisa", "foto": "", "cor": "#f2f2f2", "modelo3d": "modelos/corpo-homem.glb" },
+    { "id": "jeans-escuro", "nome": "Jeans Escuro Slim", "preco": 299.9, "categoria": "Jeans", "tipo": "jeans", "foto": "produtos/jeans-escuro.jpg", "cor": "#2f4e8f", "modelo3d": "modelos/corpo-mulher.glb" },
+    { "id": "jeans-claro", "nome": "Jeans Clássico Claro", "preco": 279.9, "categoria": "Jeans", "tipo": "jeans", "foto": "", "cor": "#4b6fb8", "modelo3d": "modelos/corpo-homem.glb" },
+    { "id": "vestido-floral", "nome": "Vestido Floral", "preco": 349.9, "categoria": "Vestidos", "tipo": "vestido", "foto": "produtos/vestido-floral.jpg", "cor": "#e0407a", "modelo3d": "modelos/corpo-vestido.glb" },
+    { "id": "vestido-roxo", "nome": "Vestido Liso Roxo", "preco": 259.9, "categoria": "Vestidos", "tipo": "vestido", "foto": "", "cor": "#7b4fd0", "modelo3d": "modelos/corpo-vestido.glb" },
+    { "id": "casaco-inverno", "nome": "Casaco Inverno", "preco": 429.9, "categoria": "Casacos", "tipo": "casaco", "foto": "", "cor": "#c0392b", "modelo3d": "modelos/corpo-homem.glb" },
+    { "id": "short-verao", "nome": "Short Verão", "preco": 129.9, "categoria": "Shorts", "tipo": "short", "foto": "", "cor": "#f2a900", "modelo3d": "modelos/corpo-mulher.glb" },
+    { "id": "blusa-trico", "nome": "Blusa de Tricô", "preco": 169.9, "categoria": "Blusas", "tipo": "blusa", "foto": "", "cor": "#9b59b6", "modelo3d": "modelos/corpo-mulher.glb" },
+    { "id": "tenis-esportivo", "nome": "Tênis Esportivo", "preco": 389.9, "categoria": "Calçados", "tipo": "tenis", "foto": "", "cor": "#e74c3c", "modelo3d": "modelos/corpo-homem.glb" }
   ]
 }
