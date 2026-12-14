@@ -1,6 +1,6 @@
 {
   "loja": "Loja VR Control4",
-  "whatsapp": "",
+  "whatsapp": "5512988600746",
   "produtos": [
     { "id": "camiseta-azul", "nome": "Camiseta Azul Básica", "preco": 79.9, "categoria": "Camisetas", "tipo": "camisa", "foto": "produtos/camiseta-azul.jpg", "cor": "#3d7be0" },
     { "id": "camisa-branca", "nome": "Camisa Social Branca", "preco": 199.9, "categoria": "Camisetas", "tipo": "camisa", "foto": "", "cor": "#f2f2f2" },
