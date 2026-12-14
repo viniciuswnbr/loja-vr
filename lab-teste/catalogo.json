@@ -1,0 +1,108 @@
+{
+  "loja": "Loja VR Control4 — Lab Teste",
+  "whatsapp": "5512988600746",
+  "produtos": [
+    {
+      "id": "camiseta-azul",
+      "nome": "Camiseta Azul Básica",
+      "preco": 79.9,
+      "categoria": "Camisetas",
+      "tipo": "camisa",
+      "foto": "../produtos/camiseta-azul.jpg",
+      "cor": "#3d7be0",
+      "modelo3d": "../poc-faro-3d/camiseta.glb",
+      "hdri": "../poc-faro-3d/studio.hdr",
+      "descricao": "Malha 100% algodão penteado com modelagem unissex. Customize cor e estampa em tempo real no provador 3D."
+    },
+    {
+      "id": "camisa-branca",
+      "nome": "Camisa Social Branca",
+      "preco": 199.9,
+      "categoria": "Camisetas",
+      "tipo": "camisa",
+      "foto": "",
+      "cor": "#f2f2f2",
+      "descricao": "Corte alfaiataria leve em tricoline macia para uso diário ou eventos."
+    },
+    {
+      "id": "jeans-escuro",
+      "nome": "Jeans Escuro Slim",
+      "preco": 299.9,
+      "categoria": "Jeans",
+      "tipo": "jeans",
+      "foto": "../produtos/jeans-escuro.jpg",
+      "cor": "#2f4e8f",
+      "descricao": "Denim escuro com elastano e modelagem slim confortável."
+    },
+    {
+      "id": "jeans-claro",
+      "nome": "Jeans Clássico Claro",
+      "preco": 279.9,
+      "categoria": "Jeans",
+      "tipo": "jeans",
+      "foto": "",
+      "cor": "#4b6fb8",
+      "descricao": "Lavagem clássica estonada com cintura média e acabamento reforçado."
+    },
+    {
+      "id": "vestido-floral",
+      "nome": "Vestido Floral",
+      "preco": 349.9,
+      "categoria": "Vestidos",
+      "tipo": "vestido",
+      "foto": "../produtos/vestido-floral.jpg",
+      "cor": "#e0407a",
+      "descricao": "Vestido midi fluido com estampa floral exclusiva e caimento leve."
+    },
+    {
+      "id": "vestido-roxo",
+      "nome": "Vestido Liso Roxo",
+      "preco": 259.9,
+      "categoria": "Vestidos",
+      "tipo": "vestido",
+      "foto": "",
+      "cor": "#7b4fd0",
+      "descricao": "Vestido evasê em crepe acetinado com decote discreto."
+    },
+    {
+      "id": "casaco-inverno",
+      "nome": "Casaco Inverno",
+      "preco": 429.9,
+      "categoria": "Casacos",
+      "tipo": "casaco",
+      "foto": "",
+      "cor": "#c0392b",
+      "descricao": "Casaco estruturado térmico com forro interno macio."
+    },
+    {
+      "id": "short-verao",
+      "nome": "Short Verão",
+      "preco": 129.9,
+      "categoria": "Shorts",
+      "tipo": "short",
+      "foto": "",
+      "cor": "#f2a900",
+      "descricao": "Short leve em sarja macia ideal para dias quentes."
+    },
+    {
+      "id": "blusa-trico",
+      "nome": "Blusa de Tricô",
+      "preco": 169.9,
+      "categoria": "Blusas",
+      "tipo": "blusa",
+      "foto": "",
+      "cor": "#9b59b6",
+      "descricao": "Tricô de ponto aberto com toque suave e caimento solto."
+    },
+    {
+      "id": "tenis-esportivo",
+      "nome": "Tênis Esportivo",
+      "preco": 389.9,
+      "categoria": "Calçados",
+      "tipo": "tenis",
+      "foto": "",
+      "cor": "#e74c3c",
+      "descricao": "Solado anatômico leve com cabedal respirável."
+    }
+  ]
+}
