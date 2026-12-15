@@ -7,7 +7,16 @@
   },
   "grades": {
     "adulto": ["PP", "P", "M", "G", "GG", "G1", "G2", "G3"],
-    "infantil": ["01", "02", "04", "06", "08", "10", "12", "14", "16"]
+    "infantil": ["01", "02", "04", "06", "08", "10", "12", "14", "16"],
+    "body": ["P", "M", "G", "GG"],
+    "caneca": ["325 ml"],
+    "chopp": ["330 ml", "475 ml"],
+    "squeeze": ["500 ml", "600 ml"],
+    "azulejo": ["10x10 cm", "15x15 cm", "20x20 cm", "20x30 cm"],
+    "chaveiro": ["Quadrado", "Redondo", "Retangular", "Coração"],
+    "mousepad": ["15x21 cm", "20x24 cm", "Redondo 19 cm", "Ergonômico"],
+    "quebracabeca": ["6 peças", "12 peças", "24 peças"],
+    "unico": ["Único"]
   },
   "produtos": [
     {
@@ -49,117 +58,189 @@
       ]
     },
     {
-      "id": "camisa-branca",
-      "nome": "Camisa Social Branca",
-      "categoria": "Camisetas",
-      "preco": 199.9,
+      "id": "caneca-alca-interior-colorido",
+      "nome": "Caneca Branca Alça e Interior Colorido",
+      "categoria": "Canecas",
+      "preco": null,
       "tipo": "foto",
       "glbUrl": "",
-      "imagemUrl": "",
-      "grade": "adulto",
-      "descricao": "Corte alfaiataria leve em tricoline macia para uso diário ou eventos.",
+      "imagemUrl": "./produtos/caneca-alca-interior.jpg",
+      "grade": "caneca",
+      "descricao": "Caneca de cerâmica resinada para sublimação (325 ml), corpo branco com alça e interior coloridos em alto brilho.",
       "cores": [
-        { "nome": "Branco", "hex": "#f2f2f2", "escura": false },
-        { "nome": "Azul Claro", "hex": "#bfdbfe", "escura": false }
+        { "nome": "Azul Claro", "hex": "#38bdf8", "escura": false },
+        { "nome": "Azul Escuro", "hex": "#1e3a8a", "escura": true },
+        { "nome": "Amarelo", "hex": "#eab308", "escura": false },
+        { "nome": "Laranja", "hex": "#f97316", "escura": false },
+        { "nome": "Verde Claro", "hex": "#4ade80", "escura": false },
+        { "nome": "Verde Escuro", "hex": "#15803d", "escura": true },
+        { "nome": "Vermelho", "hex": "#dc2626", "escura": true },
+        { "nome": "Cinza", "hex": "#6b7280", "escura": true },
+        { "nome": "Preto", "hex": "#18181b", "escura": true },
+        { "nome": "Rosa", "hex": "#ec4899", "escura": false }
       ]
     },
     {
-      "id": "jeans-escuro",
-      "nome": "Jeans Escuro Slim",
-      "categoria": "Jeans",
-      "preco": 299.9,
+      "id": "caneca-chopp-jateada",
+      "nome": "Caneca Chopp Jateada",
+      "categoria": "Canecas",
+      "preco": null,
       "tipo": "foto",
       "glbUrl": "",
-      "imagemUrl": "../produtos/jeans-escuro.jpg",
-      "grade": "adulto",
-      "descricao": "Denim escuro com elastano e modelagem slim confortável.",
+      "imagemUrl": "./produtos/caneca-chopp-jateada.jpg",
+      "grade": "chopp",
+      "descricao": "Caneca de chopp em vidro fosco jateado para sublimação, disponível nos tamanhos 330 ml e 475 ml.",
       "cores": [
-        { "nome": "Índigo Escuro", "hex": "#2f4e8f", "escura": true }
+        { "nome": "Vidro Jateado", "hex": "#e2e8f0", "escura": false }
       ]
     },
     {
-      "id": "jeans-claro",
-      "nome": "Jeans Clássico Claro",
-      "categoria": "Jeans",
-      "preco": 279.9,
+      "id": "caneca-alca-coracao",
+      "nome": "Caneca Alça Coração",
+      "categoria": "Canecas",
+      "preco": null,
       "tipo": "foto",
       "glbUrl": "",
-      "imagemUrl": "",
-      "grade": "adulto",
-      "descricao": "Lavagem clássica estonada com cintura média e acabamento reforçado.",
+      "imagemUrl": "./produtos/caneca-alca-coracao.jpg",
+      "grade": "caneca",
+      "descricao": "Caneca de cerâmica 325 ml com alça anatômica em formato de coração, ideal para presentes e datas especiais.",
       "cores": [
-        { "nome": "Azul Estonado", "hex": "#4b6fb8", "escura": false }
+        { "nome": "Rosa", "hex": "#ec4899", "escura": false },
+        { "nome": "Vermelho", "hex": "#dc2626", "escura": true },
+        { "nome": "Branca", "hex": "#f8fafc", "escura": false },
+        { "nome": "Preto", "hex": "#18181b", "escura": true },
+        { "nome": "Azul", "hex": "#2563eb", "escura": true },
+        { "nome": "Amarelo", "hex": "#eab308", "escura": false },
+        { "nome": "Lilás", "hex": "#a855f7", "escura": false }
       ]
     },
     {
-      "id": "vestido-floral",
-      "nome": "Vestido Floral",
-      "categoria": "Vestidos",
-      "preco": 349.9,
+      "id": "squeeze-aluminio",
+      "nome": "Squeeze Alumínio Personalizado",
+      "categoria": "Squeezes",
+      "preco": null,
       "tipo": "foto",
       "glbUrl": "",
-      "imagemUrl": "../produtos/vestido-floral.jpg",
-      "grade": "adulto",
-      "descricao": "Vestido midi fluido com estampa floral exclusiva e caimento leve.",
+      "imagemUrl": "./produtos/squeeze.jpg",
+      "grade": "squeeze",
+      "descricao": "Squeeze leve em alumínio resinado para sublimação com tampa rosqueável e mosquetão ou bico click (500 ml / 600 ml).",
       "cores": [
-        { "nome": "Rosa Floral", "hex": "#e0407a", "escura": false }
+        { "nome": "Branco", "hex": "#f8fafc", "escura": false },
+        { "nome": "Prata / Cinza", "hex": "#94a3b8", "escura": false }
       ]
     },
     {
-      "id": "vestido-roxo",
-      "nome": "Vestido Liso Roxo",
-      "categoria": "Vestidos",
-      "preco": 259.9,
+      "id": "azulejo-sublimatico",
+      "nome": "Azulejo Personalizado",
+      "categoria": "Decoração",
+      "preco": null,
       "tipo": "foto",
       "glbUrl": "",
-      "imagemUrl": "",
-      "grade": "adulto",
-      "descricao": "Vestido evasê em crepe acetinado com decote discreto.",
+      "imagemUrl": "./produtos/azulejo.jpg",
+      "grade": "azulejo",
+      "descricao": "Azulejo cerâmico resinado em alto brilho para fotos, quadros decorativos e placas comemorativas.",
       "cores": [
-        { "nome": "Roxo Ameixa", "hex": "#7b4fd0", "escura": true }
+        { "nome": "Branco Brilho", "hex": "#f8fafc", "escura": false }
       ]
     },
     {
-      "id": "casaco-inverno",
-      "nome": "Casaco Inverno",
-      "categoria": "Casacos",
-      "preco": 429.9,
+      "id": "chaveiro-sublimatico",
+      "nome": "Chaveiro Personalizado",
+      "categoria": "Acessórios",
+      "preco": null,
       "tipo": "foto",
       "glbUrl": "",
-      "imagemUrl": "",
-      "grade": "adulto",
-      "descricao": "Casaco estruturado térmico com forro interno macio.",
+      "imagemUrl": "./produtos/chaveiro.jpg",
+      "grade": "chaveiro",
+      "descricao": "Chaveiro em MDF ou polímero resinado para sublimação frente e verso, com argola metálica.",
       "cores": [
-        { "nome": "Vermelho Carmim", "hex": "#c0392b", "escura": true },
-        { "nome": "Preto", "hex": "#18181b", "escura": true }
+        { "nome": "Branco", "hex": "#f8fafc", "escura": false }
       ]
     },
     {
-      "id": "short-verao",
-      "nome": "Short Verão",
-      "categoria": "Shorts",
-      "preco": 129.9,
+      "id": "bone-sublimatico",
+      "nome": "Boné Sublimático",
+      "categoria": "Bonés",
+      "preco": null,
       "tipo": "foto",
       "glbUrl": "",
-      "imagemUrl": "",
-      "grade": "adulto",
-      "descricao": "Short leve em sarja macia ideal para dias quentes.",
+      "imagemUrl": "./produtos/bone-sublimatico.jpg",
+      "grade": "unico",
+      "descricao": "Boné trucker com frente branca em poliéster estruturado para sublimação e telinha traseira com regulagem.",
       "cores": [
-        { "nome": "Mostarda", "hex": "#f2a900", "escura": false }
+        { "nome": "Preto", "hex": "#18181b", "escura": true },
+        { "nome": "Azul Marinho", "hex": "#1e3a8a", "escura": true },
+        { "nome": "Azul Claro", "hex": "#38bdf8", "escura": false },
+        { "nome": "Vermelho", "hex": "#dc2626", "escura": true },
+        { "nome": "Branco", "hex": "#f8fafc", "escura": false },
+        { "nome": "Rosa", "hex": "#ec4899", "escura": false },
+        { "nome": "Verde", "hex": "#16a34a", "escura": true },
+        { "nome": "Marrom", "hex": "#78350f", "escura": true }
       ]
     },
     {
-      "id": "blusa-trico",
-      "nome": "Blusa de Tricô",
-      "categoria": "Blusas",
-      "preco": 169.9,
+      "id": "mouse-pad",
+      "nome": "Mouse Pad Neoprene",
+      "categoria": "Escritório",
+      "preco": null,
       "tipo": "foto",
       "glbUrl": "",
-      "imagemUrl": "",
-      "grade": "adulto",
-      "descricao": "Tricô de ponto aberto com toque suave e caimento solto.",
+      "imagemUrl": "./produtos/mouse-pad.jpg",
+      "grade": "mousepad",
+      "descricao": "Mouse pad em neoprene emborrachado antiderrapante com superfície em poliéster de alta definição para estampa.",
       "cores": [
-        { "nome": "Lilás", "hex": "#9b59b6", "escura": false }
+        { "nome": "Branco / Base Preta", "hex": "#f8fafc", "escura": false }
+      ]
+    },
+    {
+      "id": "quebra-cabeca",
+      "nome": "Quebra-Cabeça MDF",
+      "categoria": "Presentes",
+      "preco": null,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "./produtos/quebra-cabeca.jpg",
+      "grade": "quebracabeca",
+      "descricao": "Quebra-cabeça em MDF resinado com corte preciso para estampar fotos e ilustrações personalizadas.",
+      "cores": [
+        { "nome": "Branco Brilho", "hex": "#f8fafc", "escura": false }
+      ]
+    },
+    {
+      "id": "toalha-lavabinho",
+      "nome": "Toalha Lavabinho",
+      "categoria": "Têxtil",
+      "preco": null,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "./produtos/toalha-lavabinho.jpg",
+      "grade": "unico",
+      "descricao": "Toalha lavabinho 30x45 cm em algodão com barra em poliéster especial para sublimação nítida.",
+      "cores": [
+        { "nome": "Branca", "hex": "#f8fafc", "escura": false },
+        { "nome": "Azul Claro", "hex": "#38bdf8", "escura": false },
+        { "nome": "Azul Escuro", "hex": "#1e3a8a", "escura": true },
+        { "nome": "Rosa Claro", "hex": "#f9a8d4", "escura": false },
+        { "nome": "Rosa Escuro", "hex": "#db2777", "escura": false },
+        { "nome": "Verde Claro", "hex": "#4ade80", "escura": false },
+        { "nome": "Vermelha", "hex": "#dc2626", "escura": true },
+        { "nome": "Preta", "hex": "#18181b", "escura": true },
+        { "nome": "Creme", "hex": "#fef3c7", "escura": false },
+        { "nome": "Lilás", "hex": "#c084fc", "escura": false }
+      ]
+    },
+    {
+      "id": "body-infantil",
+      "nome": "Body Infantil Sublimático",
+      "categoria": "Infantil",
+      "preco": null,
+      "tipo": "foto",
+      "glbUrl": "",
+      "imagemUrl": "./produtos/body-infantil.jpg",
+      "grade": "body",
+      "descricao": "Body infantil manga curta em malha macia branca com fechamento inferior por botões de pressão, pronto para estampar.",
+      "cores": [
+        { "nome": "Branco", "hex": "#f8fafc", "escura": false }
       ]
     }
   ]

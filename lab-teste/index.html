@@ -996,7 +996,8 @@
     });
 
     function formatBRL(val) {
-      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      if (val === null || val === undefined || val === '') return 'Sob consulta';
+      return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function isColorDark(hex) {
@@ -1171,11 +1172,28 @@
     function renderSizes(p) {
       const sizesEl = document.getElementById('sheet-sizes');
       const grades = state.config?.grades || {};
-      const gradeKey = p.grade === 'infantil' ? 'infantil' : 'adulto';
-      const opcoes = grades[gradeKey] || ['PP', 'P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
+      const gradeKey = p.grade || 'adulto';
+      const opcoes = Array.isArray(p.tamanhos) && p.tamanhos.length
+        ? p.tamanhos
+        : (grades[gradeKey] || ['PP', 'P', 'M', 'G', 'GG', 'G1', 'G2', 'G3']);
 
-      document.getElementById('grade-label').textContent = gradeKey === 'infantil' ? 'Grade Infantil' : 'Grade Adulto';
-      state.tamanhoSelecionado = opcoes[Math.min(2, opcoes.length - 1)] || opcoes[0];
+      const labels = {
+        infantil: 'Grade Infantil',
+        adulto: 'Grade Adulto',
+        body: 'Grade Body',
+        caneca: 'Capacidade',
+        chopp: 'Capacidade',
+        squeeze: 'Capacidade',
+        azulejo: 'Medida',
+        chaveiro: 'Formato',
+        mousepad: 'Modelo',
+        quebracabeca: 'Peças',
+        unico: 'Tamanho Único'
+      };
+      document.getElementById('grade-label').textContent = labels[gradeKey] || 'Opção';
+      state.tamanhoSelecionado = gradeKey === 'adulto'
+        ? (opcoes[Math.min(2, opcoes.length - 1)] || opcoes[0])
+        : opcoes[0];
       sizesEl.innerHTML = '';
 
       opcoes.forEach((sz) => {
@@ -1286,18 +1304,26 @@
       renderSizes(p);
 
       const is3d = p.tipo === '3d' && Boolean(p.glbUrl);
+      const hasMultiColors = (p.cores?.length || 0) > 1;
       document.getElementById('sheet-mode-label').textContent = is3d
         ? 'Provador 3D Interativo (Ghost Mannequin)'
         : 'Ficha do Produto';
 
       stage3dEl.classList.toggle('active', is3d);
       stagePhotoEl.classList.toggle('active', !is3d);
-      custom3dBox.classList.toggle('active', is3d);
+      custom3dBox.classList.toggle('active', is3d || hasMultiColors);
+      custom3dBox.querySelectorAll(':scope > :not(:first-child)').forEach((el) => {
+        el.style.display = is3d ? '' : 'none';
+      });
+      const colorTitleEl = custom3dBox.querySelector('.section-label span');
+      if (colorTitleEl) {
+        colorTitleEl.textContent = is3d ? 'Cor da Malha' : 'Cor Disponível';
+      }
 
       sheetEl.classList.add('open');
       sheetEl.setAttribute('aria-hidden', 'false');
 
-      state.corAtual = p.cores?.[0] || { nome: 'Azul Padrão', hex: '#3d7be0', escura: false };
+      state.corAtual = p.cores?.[0] || { nome: 'Padrão', hex: '#f8fafc', escura: false };
 
       if (is3d) {
         state.zonaAtiva = 'frente';
@@ -1335,6 +1361,7 @@
         });
       } else {
         viewer.pause();
+        if (hasMultiColors) renderSwatches(p);
         const imgSrc = p.imagemUrl || generateGhostThumbnail(p);
         stagePhotoEl.innerHTML = `<img src="${imgSrc}" alt="${p.nome}" />`;
       }
