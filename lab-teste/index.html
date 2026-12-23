@@ -914,6 +914,18 @@
       <div class="quote-summary" id="quote-summary"></div>
 
       <div class="field-row">
+        <label for="quote-client-name">Seu nome</label>
+        <input type="text" id="quote-client-name" placeholder="Ex.: Maria Silva" maxlength="120" />
+      </div>
+
+      <div class="field-row">
+        <label for="quote-client-wa">Seu WhatsApp (com DDD)</label>
+        <input type="tel" id="quote-client-wa" placeholder="Ex.: (12) 99999-9999" maxlength="20" />
+      </div>
+
+      <input type="text" id="quote-hp" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;pointer-events:none;" />
+
+      <div class="field-row">
         <label for="quote-qty">Quantidade</label>
         <input type="number" id="quote-qty" min="1" value="1" />
       </div>
@@ -922,6 +934,8 @@
         <label for="quote-notes">Observações</label>
         <textarea id="quote-notes" rows="2" placeholder="Ex.: arte vetorizada, prazo para evento, tamanhos mistos…"></textarea>
       </div>
+
+      <p id="quote-crm-status" style="display:none;font-size:0.82rem;font-weight:600;color:#15803d;margin:8px 0 0;"></p>
 
       <div class="modal-actions">
         <a class="btn" id="btn-download-mockup" href="#" download="mockup.png">Baixar Mockup PNG</a>
@@ -1380,10 +1394,14 @@
       const numero = (tenant.whatsapp || '5512988600746').replace(/\D/g, '');
       const qty = Math.max(1, parseInt(document.getElementById('quote-qty').value || '1', 10));
       const notes = document.getElementById('quote-notes').value.trim();
+      const clientName = (document.getElementById('quote-client-name')?.value || '').trim();
+      const clientWa = (document.getElementById('quote-client-wa')?.value || '').trim();
 
       const linhas = [
         `Olá! Gostaria de pedir um orçamento:`,
         `• Loja: ${tenant.nome || 'Estamparia Faro'}`,
+        ...(clientName ? [`• Cliente: ${clientName}`] : []),
+        ...(clientWa ? [`• WhatsApp: ${clientWa}`] : []),
         `• Peça: ${p.nome} (${formatBRL(p.preco)})`,
         `• Cor: ${state.corAtual.nome} (${state.corAtual.hex})`,
         `• Tamanho: ${state.tamanhoSelecionado}`,
@@ -1440,9 +1458,69 @@
 
       document.getElementById('quote-qty').value = '1';
       document.getElementById('quote-notes').value = '';
+      const statusEl = document.getElementById('quote-crm-status');
+      if (statusEl) {
+        statusEl.style.display = 'none';
+        statusEl.textContent = '';
+      }
+      state.quoteIdempotencyKey =
+        (window.crypto && typeof window.crypto.randomUUID === 'function')
+          ? window.crypto.randomUUID()
+          : `vitrine-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       refreshQuoteModalLinks();
 
       quoteModalEl.classList.add('open');
+    }
+
+    function sendQuoteToCrm() {
+      const p = state.produtoAtual;
+      if (!p) return;
+      const clientName = (document.getElementById('quote-client-name')?.value || '').trim();
+      const clientWa = (document.getElementById('quote-client-wa')?.value || '').replace(/\D/g, '');
+      const hp = (document.getElementById('quote-hp')?.value || '').trim();
+      if (clientName.length < 2 || clientWa.length < 10) return;
+
+      const qty = Math.max(1, parseInt(document.getElementById('quote-qty').value || '1', 10));
+      const notes = document.getElementById('quote-notes').value.trim();
+      const f = state.layers[0];
+      const c = state.layers[1];
+      const tenantSlug = (lojaSlug || 'faro').trim().toLowerCase();
+
+      const payload = {
+        tenant_slug: tenantSlug,
+        idempotency_key: state.quoteIdempotencyKey,
+        cliente_nome: clientName,
+        cliente_whatsapp: clientWa,
+        produto_id: p.id,
+        produto_nome: p.nome,
+        cor: state.corAtual?.nome || '',
+        tamanho_ou_grade: state.tamanhoSelecionado || 'M',
+        quantidade: qty,
+        preco_unitario: Number(p.preco) || 0,
+        arte_frente: p.tipo === '3d' && f?.arteUrl ? f.nomeEstampa : '',
+        arte_costas: p.tipo === '3d' && c?.arteUrl ? c.nomeEstampa : '',
+        mockup_ref: p.tipo === '3d' ? `3D (${state.corAtual?.nome || 'Padrão'})` : (p.imagemUrl || ''),
+        observacoes: notes,
+        website: hp,
+      };
+
+      const statusEl = document.getElementById('quote-crm-status');
+      fetch('https://control4sistemas.com.br/api/estamparia/quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.ok && statusEl) {
+            statusEl.textContent = data.numero_os
+              ? `Orçamento #${data.numero_os} registrado na loja!`
+              : 'Orçamento registrado na loja!';
+            statusEl.style.display = 'block';
+          }
+        })
+        .catch(() => {});
     }
 
     function closeQuoteModal() {
@@ -1455,6 +1533,9 @@
     document.getElementById('btn-close-quote').addEventListener('click', closeQuoteModal);
     document.getElementById('quote-qty').addEventListener('input', refreshQuoteModalLinks);
     document.getElementById('quote-notes').addEventListener('input', refreshQuoteModalLinks);
+    document.getElementById('quote-client-name').addEventListener('input', refreshQuoteModalLinks);
+    document.getElementById('quote-client-wa').addEventListener('input', refreshQuoteModalLinks);
+    document.getElementById('btn-confirm-whatsapp').addEventListener('click', sendQuoteToCrm);
 
     quoteModalEl.addEventListener('click', (e) => {
       if (e.target === quoteModalEl) closeQuoteModal();
